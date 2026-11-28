@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { rankActivities } from '../src/scripts/halo-marketing-priority.mjs';
+import { activityDependencies, activityWorkflow, campaignNames, channels, lanes } from '../src/scripts/halo-marketing-channels.mjs';
 
 const db = new PGlite();
 const staffId = '11111111-1111-4111-8111-111111111111';
@@ -39,6 +40,26 @@ try {
   )).rows.map(result => result.row);
   let activities = await readActivities();
   assert.equal(activities.length, 19);
+  assert.deepEqual(campaigns.map(row => campaignNames[row.id]), [
+    'Launch / Holiday Gifting', 'New Year 1-60-7', 'Post-New Year Change',
+  ]);
+  const workflows = new Map(activities.map(row => [row.id, activityWorkflow(row)]));
+  assert.deepEqual(new Set([...workflows.values()].map(row => row.channel)), new Set(channels.map(row => row.id)));
+  for (const workflow of workflows.values()) {
+    assert(lanes.some(lane => lane.id === workflow.lane));
+    assert(workflow.automation);
+    assert(workflow.manual);
+  }
+  assert.equal(workflows.get(2).channel, 'owned');
+  assert.equal(workflows.get(12).channel, 'social');
+  assert.match(workflows.get(16).automation, /Amazon Ads/);
+  assert.equal(workflows.get(10).channel, 'earned');
+  assert.equal(workflows.get(11).lane, 'follow-up');
+  assert.deepEqual(activityDependencies(activities.find(row => row.id === 15), activities, milestones), [
+    { title: 'Social media campaigns', met: false, activity: 12 },
+  ]);
+  const emailDependencies = () => activityDependencies(activities.find(row => row.id === 2), activities, milestones);
+  assert.deepEqual(emailDependencies().map(dep => dep.met), [true, false]);
   const date = '2026-11-27';
   let ranked = rankActivities(activities, milestones, date);
   assert.equal(ranked[0].id, 1);
@@ -82,6 +103,7 @@ try {
   ranked = rankActivities(activities, milestones, date);
   assert.equal(ranked[0].id, 2);
   assert.deepEqual(ranked[0].blockers, []);
+  assert.deepEqual(emailDependencies().map(dep => dep.met), [true, true]);
 
   const [{ actor, previous, current }] = (await db.query('select * from halo_marketing_planning_history')).rows;
   assert.equal(actor, staffId);
