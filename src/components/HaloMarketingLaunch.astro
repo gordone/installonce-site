@@ -2,45 +2,121 @@
   <h2 id="marketing-title">Marketing Command Center</h2>
   <p data-marketing-status role="status">Sign in with a HALO launch staff account.</p>
   <div data-marketing-board hidden>
-    <h3>Launch readiness</h3>
-    <p data-marketing-readiness></p>
-    <h3>Next actions</h3>
-    <ol data-marketing-next></ol>
-    <h3>Marketing runner</h3>
-    <p data-marketing-runner-status role="status"></p>
-    <div data-marketing-runner-controls></div>
-    <h3>Needs your input</h3>
-    <div data-marketing-inbox></div>
-    <h3>Drafts for review</h3>
-    <div data-marketing-drafts></div>
-    <h3>Campaigns</h3>
+    <div class="campaign-tabs" role="tablist" aria-label="Campaigns" data-marketing-filter></div>
+    <section id="marketing-campaign-panel" role="tabpanel" tabindex="0">
+      <p class="task-meta" data-marketing-scope></p>
+      <dl class="metrics" aria-label="Campaign activity" data-marketing-readiness></dl>
+      <div class="channel-layout">
+        <aside aria-labelledby="marketing-channel-heading">
+          <h3 id="marketing-channel-heading">Channels</h3>
+          <div class="channel-list" role="group" aria-labelledby="marketing-channel-heading" data-marketing-channels></div>
+        </aside>
+        <section class="workflow" aria-labelledby="marketing-workflow-heading">
+          <header class="workflow-heading">
+            <h3 id="marketing-workflow-heading"></h3>
+            <p data-marketing-platforms></p>
+          </header>
+          <div data-marketing-activities></div>
+        </section>
+      </div>
+    </section>
+    <details class="utility" data-marketing-runner>
+      <summary>Priority queue &amp; approvals <span data-marketing-runner-badge class="mk-badge"></span></summary>
+      <div class="utility-body">
+        <p data-marketing-runner-status role="status"></p>
+        <div class="row-actions" data-marketing-runner-controls></div>
+        <div class="runner-grid">
+          <section><h4>Needs your input</h4><div data-marketing-inbox></div></section>
+          <section><h4>Drafts for review</h4><div data-marketing-drafts></div></section>
+        </div>
+        <h4>Next actions across campaigns</h4>
+        <ol data-marketing-next></ol>
+      </div>
+    </details>
+    <h3 class="settings-title">Campaign settings</h3>
     <div data-marketing-campaigns></div>
-    <h3>Activity planner</h3>
-    <p>Expected ROI is an initial planning estimate. Indirect activities enable other work. Actual results are tracked independently.</p>
-    <label>Campaign <select data-marketing-filter><option value="">All campaigns</option></select></label>
-    <div data-marketing-activities></div>
   </div>
 </section>
 
-<style>
-  .marketing{margin:1.5rem 0;padding:1rem;border:1px solid #3b3d48;border-radius:8px}
-  .marketing :is(h2,h3){color:inherit}
-  .marketing :global(details){border-top:1px solid #3b3d48;padding:.75rem 0}
-  .marketing :global(summary){cursor:pointer;font-weight:700;overflow-wrap:anywhere}
-  .marketing :global(form){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.65rem}
-  .marketing :global(label){display:grid;gap:.25rem;min-width:0}
-  .marketing :global(input),.marketing :global(select),.marketing :global(textarea),.marketing :global(button){
-    font:inherit;color:#f1f1f5;background:#24252d;border:1px solid #5d5f70;border-radius:5px;padding:.35rem .5rem;min-width:0
+<style is:global>
+  /* Astro ports of shadcn/ui Tabs, Badge, Button and Accordion. */
+  .marketing {
+    --mk-background:#171817; --mk-muted:#232624; --mk-muted-text:#bac5be;
+    --mk-border:#3b443e; --mk-ring:#8bd6ae; --mk-foreground:#f1f5f1;
+    color:var(--mk-foreground); margin:1.5rem 0 2rem; min-width:0;
   }
-  .marketing :global(button){align-self:end;cursor:pointer}
-  .marketing :global(form p){grid-column:1/-1;margin:0}
-  .marketing :global(.run-draft){white-space:pre-wrap;overflow-wrap:anywhere}
-  [data-marketing-runner-controls]{display:flex;flex-wrap:wrap;gap:.5rem}
+  .marketing h2{font-size:1.55rem;line-height:1.2;margin:0 0 .8rem}
+  .marketing h3{font-size:1.05rem;margin:0 0 .55rem}
+  .marketing h4{margin:.5rem 0;font-size:.95rem}
+  .marketing p{margin:.4rem 0;overflow-wrap:anywhere}
+  .marketing :focus-visible{outline:2px solid var(--mk-ring);outline-offset:2px}
+  .marketing [data-marketing-status]{color:var(--mk-muted-text);font-size:.9rem}
+  .marketing [data-marketing-status]:empty{margin:0}
+  .marketing .campaign-tabs{display:flex;gap:.2rem;flex-wrap:wrap;align-items:center;background:var(--mk-muted);padding:.25rem;border-radius:8px;width:fit-content;max-width:100%}
+  .marketing button,.marketing :is(input,select,textarea){
+    min-width:0;font:inherit;color:inherit;background:var(--mk-background);border:1px solid var(--mk-border);border-radius:6px;padding:.42rem .65rem;
+  }
+  .marketing button{cursor:pointer;align-self:end;font-weight:600}
+  .marketing button:disabled{cursor:not-allowed;opacity:.55}
+  .marketing button:not(:disabled):hover{background:var(--mk-muted)}
+  .marketing .campaign-tabs button{color:var(--mk-muted-text);background:transparent;border-color:transparent;font-size:.92rem}
+  .marketing .campaign-tabs [aria-selected=true]{background:var(--mk-background);color:var(--mk-foreground);border-color:var(--mk-border);box-shadow:0 1px 2px #0003}
+  .marketing .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin:1rem 0 1.25rem}
+  .marketing .metrics div{padding:.65rem .8rem;border:1px solid var(--mk-border);border-radius:8px}
+  .marketing .metrics dt{color:var(--mk-muted-text);font-size:.85rem;overflow-wrap:anywhere}
+  .marketing .metrics dd{margin:0;font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums}
+  .marketing .channel-layout{display:grid;grid-template-columns:minmax(12.5rem,1fr) minmax(0,3fr);gap:1.25rem}
+  .marketing .channel-list{display:grid;gap:.25rem}
+  .marketing .channel-list button{width:100%;display:flex;text-align:start;align-items:center;justify-content:space-between;gap:.4rem;background:transparent;border-color:transparent}
+  .marketing .channel-list [aria-pressed=true]{background:#25392d;border-color:#456851;color:#d3f7df}
+  .marketing .workflow{min-width:0}
+  .marketing .workflow-heading{border-bottom:1px solid var(--mk-border);padding-bottom:.55rem}
+  .marketing .workflow-heading p,.marketing .mk-empty{color:var(--mk-muted-text);font-size:.9rem}
+  .marketing .lane{margin:.85rem 0 1.15rem}
+  .marketing .lane h4{display:flex;align-items:center;gap:.5rem}
+  .marketing details{border-bottom:1px solid var(--mk-border);min-width:0}
+  .marketing summary{display:flex;align-items:center;gap:.45rem;cursor:pointer;font-weight:650;padding:.65rem 0;list-style:none;overflow-wrap:anywhere}
+  .marketing summary::-webkit-details-marker{display:none}
+  .marketing summary::after{content:"";display:block;width:.45rem;height:.45rem;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-inline-start:auto;flex:none}
+  .marketing details[open]>summary::after{transform:rotate(225deg)}
+  .marketing .task-title{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;min-width:0}
+  .marketing .mk-badge{display:inline-flex;align-items:center;border:1px solid var(--mk-border);border-radius:6px;padding:.05rem .38rem;font-size:.74rem;font-weight:650;line-height:1.5;white-space:nowrap;color:var(--mk-muted-text)}
+  .marketing .mk-badge:empty{display:none}
+  .marketing .mk-badge[data-tone="positive"]{background:#263c2e;color:#bcf2ce;border-color:#446853}
+  .marketing .mk-badge[data-tone="warning"]{background:#382e21;color:#f8d298;border-color:#6a532e}
+  .marketing .task-body,.marketing .utility-body{padding:0 0 .8rem}
+  .marketing .task-meta{font-size:.88rem;color:var(--mk-muted-text)}
+  .marketing .task-body h5{font-size:.9rem;margin:0}
+  .marketing .processes,.marketing .runner-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+  .marketing .processes{border-block:1px solid var(--mk-border);margin:.75rem 0;padding:.4rem 0}
+  .marketing .dependency-list{margin:.25rem 0 .75rem;padding-inline-start:1.2rem}
+  .marketing .dependency-list li>*{margin-inline-end:.45rem}
+  .marketing .dependency-list button{border:0;background:transparent;padding:.1rem .15rem;text-decoration:underline;text-underline-offset:.2em;text-align:start}
+  .marketing .activity-editor{border-bottom:0;margin-top:.5rem}
+  .marketing form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.65rem;margin:.45rem 0 .7rem}
+  .marketing label{display:grid;gap:.25rem;min-width:0}
+  .marketing textarea{min-height:4rem;resize:vertical}
+  .marketing form p{grid-column:1/-1;margin:0}
+  .marketing form p:empty{display:none}
+  .marketing .run-draft{white-space:pre-wrap}
+  .marketing .utility{margin:1rem 0;border-block:1px solid var(--mk-border)}
+  .marketing .row-actions{display:flex;flex-wrap:wrap;gap:.45rem}
+  .marketing [data-marketing-next] li{margin:.2rem 0 .6rem}
+  .marketing .settings-title{margin:1.25rem 0 .2rem}
+  @media(max-width:740px){
+    .marketing .channel-layout{grid-template-columns:minmax(0,1fr);gap:.75rem}
+    .marketing .channel-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .marketing .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+  }
+  @media(max-width:440px){
+    .marketing .processes,.marketing .runner-grid,.marketing .channel-list{grid-template-columns:minmax(0,1fr)}
+  }
 </style>
 
 <script>
   import { supabase } from '../scripts/halo-account';
   import { rankActivities } from '../scripts/halo-marketing-priority.mjs';
+  import { activityDependencies, activityWorkflow, campaignNames, channels, lanes } from '../scripts/halo-marketing-channels.mjs';
 
   const status = document.querySelector<HTMLElement>('[data-marketing-status]')!;
   const board = document.querySelector<HTMLElement>('[data-marketing-board]')!;
@@ -48,12 +124,19 @@
   const next = document.querySelector<HTMLOListElement>('[data-marketing-next]')!;
   const campaigns = document.querySelector<HTMLElement>('[data-marketing-campaigns]')!;
   const activities = document.querySelector<HTMLElement>('[data-marketing-activities]')!;
-  const filter = document.querySelector<HTMLSelectElement>('[data-marketing-filter]')!;
+  const filter = document.querySelector<HTMLElement>('[data-marketing-filter]')!;
+  const panel = document.querySelector<HTMLElement>('#marketing-campaign-panel')!;
+  const scope = document.querySelector<HTMLElement>('[data-marketing-scope]')!;
+  const channelList = document.querySelector<HTMLElement>('[data-marketing-channels]')!;
+  const workflowHeading = document.querySelector<HTMLElement>('#marketing-workflow-heading')!;
+  const platforms = document.querySelector<HTMLElement>('[data-marketing-platforms]')!;
   const client = supabase;
   const runnerStatus = document.querySelector<HTMLElement>('[data-marketing-runner-status]')!;
   const runnerControls = document.querySelector<HTMLElement>('[data-marketing-runner-controls]')!;
   const inbox = document.querySelector<HTMLElement>('[data-marketing-inbox]')!;
   const drafts = document.querySelector<HTMLElement>('[data-marketing-drafts]')!;
+  const runner = document.querySelector<HTMLDetailsElement>('[data-marketing-runner]')!;
+  const runnerBadge = document.querySelector<HTMLElement>('[data-marketing-runner-badge]')!;
   let generation = 0;
   let loadSequence = 0;
   let runnerSequence = 0;
@@ -62,6 +145,9 @@
   let selectedRun: number | null = null;
   let runnerVersion = '';
   let titles = new Map<number, string>();
+  let runStates = new Map<number, string>();
+  let selectedCampaign = '';
+  let selectedChannel = channels[0].id;
 
   function runnerButton(label: string, action: () => void) {
     const button = document.createElement('button');
@@ -88,16 +174,29 @@
       runnerVersion = '';
       await loadRunner(view);
       if (view !== generation) return;
-      if (selectedRun !== null) {
-        const result = board.querySelector<HTMLElement>('[data-run-id="' + selectedRun + '"]');
-        if (result instanceof HTMLDetailsElement) result.open = true;
-        result?.scrollIntoView({ block: 'nearest' });
-        result?.querySelector('summary')?.focus();
-      }
+      if (selectedRun !== null) showRun(selectedRun);
     } catch {
       if (view === generation) runnerStatus.textContent = 'Could not confirm the command. Refresh to check the result.';
     } finally {
       runnerBusy = false;
+    }
+  }
+
+  function showRun(id: number) {
+    const result = runner.querySelector<HTMLDetailsElement>('[data-run-id="' + id + '"]');
+    if (!result) return;
+    runner.open = true;
+    result.open = true;
+    result.querySelector('summary')?.focus();
+    result.scrollIntoView({ block: 'nearest' });
+  }
+
+  function syncRunButtons() {
+    for (const button of board.querySelectorAll<HTMLButtonElement>('[data-run-activity]')) {
+      const hasRun = runStates.has(Number(button.dataset.runActivity));
+      button.textContent = hasRun ? 'View runner result' : 'Run autonomously';
+      button.disabled = !runnerAvailable || (!hasRun && button.dataset.runEligible !== 'true');
+      button.hidden = !hasRun && button.dataset.runEligible !== 'true';
     }
   }
 
@@ -110,18 +209,24 @@
     ]);
     if (view !== generation || request !== runnerSequence) return;
     runnerAvailable = !settings.error && !runs.error && !!settings.data;
-    for (const button of board.querySelectorAll<HTMLButtonElement>('[data-run-activity]')) {
-      button.disabled = !runnerAvailable;
-    }
     if (!runnerAvailable) {
+      runStates.clear();
+      runnerVersion = '';
+      syncRunButtons();
+      runnerBadge.textContent = 'Unavailable';
       runnerStatus.textContent = 'The marketing runner is unavailable. Check the database migration and refresh.';
       return;
     }
+    runStates = new Map((runs.data ?? []).map(row => [row.activity_id, row.state]));
+    syncRunButtons();
     const version = JSON.stringify([settings.data, runs.data, [...titles]]);
     if (version === runnerVersion) return;
     runnerVersion = version;
     const enabled = !!settings.data?.enabled;
     runnerStatus.textContent = enabled ? 'Automatic queue on' : 'Automatic queue paused';
+    const pending = (runs.data ?? []).filter(row => row.state === 'needs_input').length;
+    runnerBadge.textContent = pending ? pending + ' need input' : enabled ? 'Queue on' : 'Paused';
+    runnerBadge.dataset.tone = pending ? 'warning' : enabled ? 'positive' : '';
     runnerControls.replaceChildren(
       runnerButton(enabled ? 'Pause automatic queue' : 'Start automatic queue', () => void command(view, enabled ? 'pause' : 'start')),
       runnerButton('Refresh runner', () => void loadRunner(view)),
@@ -169,11 +274,25 @@
     if (!drafts.childElementCount) drafts.append(paragraph('No drafts for review.'));
   }
 
-  function runActivity(view: number, id: number) {
-    const button = runnerButton('Run autonomously', () => void command(view, 'run', id));
-    button.dataset.runActivity = '';
-    button.disabled = !runnerAvailable;
+  function runActivity(view: number, id: number, eligible = true) {
+    const button = runnerButton('Run autonomously', () => {
+      if (runStates.has(id)) showRun(id);
+      else {
+        runner.open = true;
+        void command(view, 'run', id);
+      }
+    });
+    button.dataset.runActivity = String(id);
+    button.dataset.runEligible = String(eligible);
     return button;
+  }
+
+  function badge(value: string, tone = '') {
+    const label = document.createElement('span');
+    label.className = 'mk-badge';
+    label.dataset.tone = tone;
+    label.textContent = value;
+    return label;
   }
 
   function paragraph(value: string) {
@@ -241,10 +360,10 @@
     return form;
   }
 
-  function detail(title: string, ...children: Node[]) {
+  function detail(title: string | Node, ...children: Node[]) {
     const element = document.createElement('details');
     const summary = document.createElement('summary');
-    summary.textContent = title;
+    summary.append(title);
     element.append(summary, ...children);
     return element;
   }
@@ -268,31 +387,49 @@
       ]);
       if (!current()) return;
       if (campaignResult.error || activityResult.error || milestoneResult.error) throw new Error('Tracker unavailable');
-      const selected = filter.value;
-      filter.replaceChildren(new Option('All campaigns', ''));
-      const names = new Map<string, string>();
+      const names = new Map<string, string>(campaignResult.data.map(row => [
+        row.id, campaignNames[row.id as keyof typeof campaignNames] ?? row.title,
+      ]));
+      if (!names.has(selectedCampaign)) selectedCampaign = '';
+      const campaignOptions = [['', 'All campaigns'], ...names];
+      filter.replaceChildren();
+      const tabs = campaignOptions.map(([id, title], index) => {
+        const tab = runnerButton(title, () => {
+          const scoped = ranked.filter(row => !id || row.campaign_id === id);
+          if (!scoped.some(row => activityWorkflow(row).channel === selectedChannel)) {
+            selectedChannel = channels.find(channel => scoped.some(row => activityWorkflow(row).channel === channel.id))?.id
+              ?? channels[0].id;
+          }
+          selectCampaign(id);
+        });
+        tab.id = 'marketing-campaign-tab-' + index;
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-controls', panel.id);
+        tab.addEventListener('keydown', event => {
+          const offset = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+          const destination = offset ? (index + offset + tabs.length) % tabs.length :
+            event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -1;
+          if (destination < 0) return;
+          event.preventDefault();
+          tabs[destination].click();
+          tabs[destination].focus();
+        });
+        return tab;
+      });
+      filter.append(...tabs);
       campaigns.replaceChildren();
       for (const row of campaignResult.data) {
-        names.set(row.id, row.title);
-        filter.add(new Option(row.title, row.id));
-        campaigns.append(detail(row.title + ' · ' + row.starts_on + ' to ' + row.ends_on,
+        campaigns.append(detail(names.get(row.id) + ' · ' + row.starts_on + ' to ' + row.ends_on,
           paragraph(row.owner + ' · ' + row.goal),
           editor('halo_marketing_campaigns', row, [
             ['owner', 'Owner'], ['goal', 'Conversion goal'], ['book_target', 'Book sales target', 'number', 0],
             ['activation_target', 'First-action target', 'number', 0], ['budget_usd', 'Planned budget (USD)', 'number', 0],
           ], view)));
       }
-      filter.value = names.has(selected) ? selected : '';
       const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/New_York' }).format(new Date());
       const ranked = rankActivities(activityResult.data, milestoneResult.data, today);
       titles = new Map(ranked.map(row => [row.id, row.title]));
       const active = ranked.filter(row => row.active);
-      const blocked = active.filter(row => row.blockers.length > 0);
-      const unplanned = campaignResult.data.filter(row => row.budget_usd == null ||
-        row.book_target == null || row.activation_target == null);
-      readiness.textContent = ranked.filter(row => row.status === 'Completed').length + ' of ' + ranked.length +
-        ' complete · ' + blocked.length + ' blocked · ' + active.filter(row => row.overdue).length +
-        ' overdue · ' + unplanned.length + ' campaigns missing budget or targets';
       next.replaceChildren();
       const ready = active.filter(row => !row.blockers.length);
       for (const row of ready.slice(0, 5)) {
@@ -306,31 +443,161 @@
         entry.textContent = 'No unblocked actions.';
         next.append(entry);
       }
-      filter.onchange = renderActivities;
-      renderActivities();
+      selectCampaign(selectedCampaign);
       board.hidden = false;
-      status.textContent = message || 'Launch plan';
+      status.textContent = message;
       void loadRunner(view);
 
+      function selectCampaign(id: string) {
+        selectedCampaign = id;
+        tabs.forEach((tab, index) => {
+          const selected = campaignOptions[index][0] === id;
+          tab.tabIndex = selected ? 0 : -1;
+          tab.setAttribute('aria-selected', String(selected));
+          if (selected) panel.setAttribute('aria-labelledby', tab.id);
+        });
+        renderActivities();
+      }
+
       function renderActivities() {
+        const scoped = ranked.filter(row => !selectedCampaign || row.campaign_id === selectedCampaign);
+        const scopeCampaigns = campaignResult.data.filter(row => !selectedCampaign || row.id === selectedCampaign);
+        scope.textContent = selectedCampaign && scopeCampaigns.length ?
+          scopeCampaigns[0].starts_on + ' to ' + scopeCampaigns[0].ends_on : '';
+        readiness.replaceChildren();
+        const metrics: [string, string | number][] = [
+          ['Completed', scoped.filter(row => row.status === 'Completed').length + ' / ' + scoped.length],
+          ['Ready', scoped.filter(row => row.active && !row.blockers.length).length],
+          ['Blocked', scoped.filter(row => row.active && row.blockers.length).length],
+          ['Missing budget or targets', scopeCampaigns.filter(row => row.budget_usd == null ||
+            row.book_target == null || row.activation_target == null).length],
+        ];
+        for (const [label, value] of metrics) {
+          const cell = document.createElement('div');
+          const term = document.createElement('dt');
+          const count = document.createElement('dd');
+          term.textContent = label;
+          count.textContent = String(value);
+          cell.append(term, count);
+          readiness.append(cell);
+        }
+        const grouped = scoped.map(row => ({ row, ...activityWorkflow(row) }));
+        const availableChannels = grouped.some(row => !row.channel) ? [...channels,
+          { id: 'unassigned', title: 'Unassigned', platforms: 'Activities without a channel mapping' }] : channels;
+        if (!availableChannels.some(channel => channel.id === selectedChannel)) selectedChannel = channels[0].id;
+        const channel = availableChannels.find(item => item.id === selectedChannel)!;
+        channelList.replaceChildren();
+        for (const item of availableChannels) {
+          const selected = item.id === selectedChannel;
+          const button = runnerButton(item.title, () => {
+            if (selectedChannel === item.id) return;
+            selectedChannel = item.id;
+            renderActivities();
+            channelList.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus();
+          });
+          button.append(badge(String(grouped.filter(row => (row.channel ?? 'unassigned') === item.id).length)));
+          button.setAttribute('aria-pressed', String(selected));
+          channelList.append(button);
+        }
+        workflowHeading.textContent = channel.title;
+        platforms.textContent = channel.platforms;
         activities.replaceChildren();
-        for (const row of ranked.filter(item => !filter.value || item.campaign_id === filter.value)) {
-          const flags = [row.status, row.overdue ? 'Overdue' : '', row.active && row.blockers.length ? 'Blocked' : ''].filter(Boolean);
-          activities.append(detail(row.priority + ' · ' + row.title + ' · ' + row.expected_roi + ' expected ROI · ' + flags.join(' · '),
-            paragraph(names.get(row.campaign_id) + ' / ' + row.channel),
-            paragraph('Objective — ' + row.objective),
-            paragraph('Complete when — ' + row.exit_criteria),
-            paragraph(row.blockers.length ? 'Dependencies — ' + row.blockers.join(', ') : 'Dependencies satisfied'),
-            ...(row.active && !row.blockers.length ? [runActivity(view, row.id)] : []),
-            editor('halo_marketing_activities', row, [
+        const channelRows = grouped.filter(row => (row.channel ?? 'unassigned') === channel.id);
+        if (!channelRows.length) {
+          const empty = paragraph('No activities are scheduled for this channel in the selected campaign.');
+          empty.className = 'mk-empty';
+          activities.append(empty);
+        }
+        for (const lane of lanes) {
+          const rows = channelRows.filter(item => item.lane === lane.id);
+          if (!rows.length) continue;
+          const group = document.createElement('section');
+          group.className = 'lane';
+          const heading = document.createElement('h4');
+          heading.append(lane.title, badge(String(rows.length)));
+          group.append(heading);
+          for (const item of rows) group.append(renderActivity(item));
+          activities.append(group);
+        }
+        syncRunButtons();
+      }
+
+      function openActivity(id: number) {
+        const destination = ranked.find(row => row.id === id);
+        if (!destination) return;
+        selectedChannel = activityWorkflow(destination).channel ?? 'unassigned';
+        selectCampaign(selectedCampaign && selectedCampaign !== destination.campaign_id ? destination.campaign_id : selectedCampaign);
+        const task = activities.querySelector<HTMLDetailsElement>('[data-marketing-activity="' + id + '"]');
+        if (!task) return;
+        task.open = true;
+        task.querySelector('summary')?.focus();
+        task.scrollIntoView({ block: 'nearest' });
+      }
+
+      function renderActivity({ row, automation, manual }: { row: typeof ranked[number]; automation: string | null; manual: string }) {
+        const title = document.createElement('span');
+        title.className = 'task-title';
+        const state = row.active ? row.blockers.length ? 'Blocked' : 'Ready' : row.status;
+        title.append(row.title, badge(row.priority), badge(state,
+          state === 'Blocked' ? 'warning' : ['Ready', 'Completed'].includes(state) ? 'positive' : ''));
+        if (row.overdue) title.append(badge('Overdue', 'warning'));
+        const body = document.createElement('div');
+        body.className = 'task-body';
+        const meta = paragraph([names.get(row.campaign_id), row.channel, row.owner, 'Due ' + row.due_on,
+          row.status, 'Expected ROI: ' + row.expected_roi].filter(Boolean).join(' · '));
+        meta.className = 'task-meta';
+        body.append(meta, paragraph(row.objective), paragraph('Next action: ' + row.next_action),
+          paragraph('Complete when: ' + row.exit_criteria));
+        const processes = document.createElement('div');
+        processes.className = 'processes';
+        for (const [label, copy] of [['Automated preparation', automation ?? 'No runner workflow for this activity.'],
+          ['Manual execution & approvals', manual]]) {
+          const step = document.createElement('div');
+          const heading = document.createElement('h5');
+          heading.textContent = label;
+          step.append(heading, paragraph(copy));
+          if (label === 'Automated preparation' && automation) {
+            step.append(runActivity(view, row.id, row.active && !row.blockers.length));
+          }
+          processes.append(step);
+        }
+        body.append(processes);
+        const deps = activityDependencies(row, ranked, milestoneResult.data);
+        const heading = document.createElement('h5');
+        heading.textContent = 'Dependencies';
+        body.append(heading);
+        if (deps.length) {
+          const list = document.createElement('ul');
+          list.className = 'dependency-list';
+          for (const dep of deps) {
+            const item = document.createElement('li');
+            if (dep.href) {
+              const link = document.createElement('a');
+              link.href = dep.href;
+              link.textContent = dep.title;
+              item.append(link);
+            } else if (dep.activity != null) {
+              const target = dep.activity;
+              item.append(runnerButton(dep.title, () => openActivity(target)));
+            } else item.append(dep.title + ' ');
+            item.append(badge(dep.met ? 'Met' : 'Waiting', dep.met ? 'positive' : 'warning'));
+            list.append(item);
+          }
+          body.append(list);
+        } else body.append(paragraph('No prerequisites.'));
+        const edit = detail('Edit activity plan', editor('halo_marketing_activities', row, [
               ['owner', 'Owner'], ['next_action', 'Next action', 'textarea'], ['due_on', 'Due date', 'date'],
               ['expected_roi', 'Expected ROI', ['High','Medium','Low','Indirect']], ['confidence', 'Confidence (1–5)', 'number', 1, 5],
               ['urgency', 'Urgency (1–5)', 'number', 1, 5], ['impact', 'Impact (1–5)', 'number', 1, 5],
               ['effort', 'Effort (1–5)', 'number', 1, 5], ['dependency_importance', 'Dependency importance (1–5)', 'number', 1, 5],
               ['cost_band', 'Cost band', ['Low','Medium','High']], ['status', 'Status', ['Planned','Drafted','Completed','Paused']],
               ['outcome', 'Outcome or evidence link', 'textarea'],
-            ], view)));
-        }
+            ], view));
+        edit.className = 'activity-editor';
+        body.append(edit);
+        const task = detail(title, body);
+        task.dataset.marketingActivity = String(row.id);
+        return task;
       }
     } catch {
       if (!current()) return;
@@ -346,12 +613,15 @@
     runnerAvailable = false;
     selectedRun = null;
     runnerVersion = '';
+    runStates.clear();
+    runner.open = false;
+    runnerBadge.textContent = '';
     runnerControls.replaceChildren();
     inbox.replaceChildren();
     drafts.replaceChildren();
     [next, campaigns, activities].forEach(node => node.replaceChildren());
-    filter.replaceChildren(new Option('All campaigns', ''));
-    filter.onchange = null;
+    filter.replaceChildren();
+    channelList.replaceChildren();
     status.textContent = session ? 'Loading the marketing plan…' : 'Sign in with a HALO launch staff account.';
     if (session) window.setTimeout(() => void load(view), 0);
   });

@@ -8,15 +8,18 @@ import HaloAccount from '../../components/HaloAccount.astro';
   <section class="launch">
     <p class="label">HALO / Executive overview</p>
     <h1>HALO Launch Dashboard</h1>
-    <p><a href="/admin/execution/">Mission Control →</a></p>
-    <p><a href="/admin/production/">Production control →</a></p>
+    <nav class="launch-links" aria-label="Launch administration">
+      <a href="/admin/execution/">Mission Control</a>
+      <a href="/admin/production/">Production control</a>
+    </nav>
     <HaloAccount />
     <HaloMarketingLaunch />
     <HaloLaunchOverview />
   </section>
 </BlueprintLayout>
 <style>
-  .launch{max-width:1120px;margin:auto;padding:clamp(1rem,4vw,3rem);color:#f1f1f5;background:#17181c;border-radius:12px}
-  .launch h1{margin:.5rem 0 1.5rem;color:inherit}
-  .launch :global(a){color:#c9beff}
+  .launch{max-width:1200px;margin:auto;padding:clamp(1rem,4vw,2.5rem);color:#f1f5f1;background:#171817}
+  .launch h1{font:700 2rem/1.12 'Source Sans 3',Arial,sans-serif;margin:.35rem 0 .75rem;color:inherit}
+  .launch-links{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin-bottom:1rem}
+  .launch :global(a){color:#bcf2ce}
 </style>
