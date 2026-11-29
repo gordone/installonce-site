@@ -21,7 +21,7 @@
     "lucide-react": "^1.80.0",
     "posthog-js": "^1.447.3",
     "posthog-node": "^6.1.0",
-    "tailwindcss": "^4.2.1"
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.0"
