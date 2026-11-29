@@ -6,7 +6,8 @@ services:
     staticPublishPath: ./dist
     envVars:
       - key: NODE_VERSION
-        value: 22.22.1
+        # Keep in sync with .node-version; this overrides the file on Render.
+        value: 22.23.4
     headers:
       - path: /my-halo/*
         name: X-Frame-Options
