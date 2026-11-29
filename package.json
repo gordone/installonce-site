@@ -19,7 +19,7 @@
     "@tailwindcss/vite": "^4.2.1",
     "astro": "^7.4.13",
     "lucide-react": "^1.80.0",
-    "posthog-js": "^1.447.3",
+    "posthog-js": "^1.455.2",
     "posthog-node": "^6.1.0",
     "tailwindcss": "^4.2.1"
   },
