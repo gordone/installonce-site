@@ -16,7 +16,9 @@
             <h3 id="marketing-workflow-heading"></h3>
             <p data-marketing-platforms></p>
           </header>
-          <div data-marketing-activities></div>
+          <div class="swimlanes" role="group" aria-label="Swim lanes" data-marketing-activities></div>
+          <section class="task-inspector" id="marketing-task-inspector"
+            aria-labelledby="marketing-task-heading" data-marketing-inspector hidden></section>
         </section>
       </div>
     </section>
@@ -72,8 +74,16 @@
   .marketing .workflow{min-width:0}
   .marketing .workflow-heading{border-bottom:1px solid var(--mk-border);padding-bottom:.55rem}
   .marketing .workflow-heading p,.marketing .mk-empty{color:var(--mk-muted-text);font-size:.9rem}
-  .marketing .lane{margin:.85rem 0 1.15rem}
-  .marketing .lane h4{display:flex;align-items:center;gap:.5rem}
+  .marketing .swimlanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:.85rem 0 1rem}
+  .marketing .lane{min-width:0;min-height:8rem;background:var(--mk-muted);border:1px solid var(--mk-border);border-radius:8px;padding:.6rem}
+  .marketing .lane h4{display:flex;align-items:baseline;justify-content:space-between;gap:.35rem;margin:0 0 .5rem}
+  .marketing .lane ul{display:grid;gap:.4rem;list-style:none;margin:0;padding:0}
+  .marketing .lane .mk-empty{margin:.3rem 0}
+  .marketing .lane .task-trigger{display:grid;width:100%;gap:.35rem;text-align:start;font-size:.9rem;overflow-wrap:anywhere}
+  .marketing .lane .task-trigger[aria-expanded=true]{border-color:var(--mk-ring)}
+  .marketing .lane .task-trigger:hover{background:#29322c}
+  .marketing .task-inspector{border-top:1px solid var(--mk-border);padding-top:.65rem;scroll-margin-top:.75rem}
+  .marketing .task-inspector header{display:flex;justify-content:space-between;align-items:baseline;gap:.65rem}
   .marketing details{border-bottom:1px solid var(--mk-border);min-width:0}
   .marketing summary{display:flex;align-items:center;gap:.45rem;cursor:pointer;font-weight:650;padding:.65rem 0;list-style:none;overflow-wrap:anywhere}
   .marketing summary::-webkit-details-marker{display:none}
@@ -111,6 +121,10 @@
   @media(max-width:440px){
     .marketing .processes,.marketing .runner-grid,.marketing .channel-list{grid-template-columns:minmax(0,1fr)}
   }
+  @media(max-width:620px){
+    .marketing .swimlanes{grid-template-columns:minmax(0,1fr)}
+    .marketing .lane{min-height:0}
+  }
 </style>
 
 <script>
@@ -124,6 +138,7 @@
   const next = document.querySelector<HTMLOListElement>('[data-marketing-next]')!;
   const campaigns = document.querySelector<HTMLElement>('[data-marketing-campaigns]')!;
   const activities = document.querySelector<HTMLElement>('[data-marketing-activities]')!;
+  const inspector = document.querySelector<HTMLElement>('[data-marketing-inspector]')!;
   const filter = document.querySelector<HTMLElement>('[data-marketing-filter]')!;
   const panel = document.querySelector<HTMLElement>('#marketing-campaign-panel')!;
   const scope = document.querySelector<HTMLElement>('[data-marketing-scope]')!;
@@ -148,6 +163,7 @@
   let runStates = new Map<number, string>();
   let selectedCampaign = '';
   let selectedChannel = channels[0].id;
+  let inspectedActivity: number | null = null;
 
   function runnerButton(label: string, action: () => void) {
     const button = document.createElement('button');
@@ -395,6 +411,7 @@
       filter.replaceChildren();
       const tabs = campaignOptions.map(([id, title], index) => {
         const tab = runnerButton(title, () => {
+          if (id !== selectedCampaign) inspectedActivity = null;
           const scoped = ranked.filter(row => !id || row.campaign_id === id);
           if (!scoped.some(row => activityWorkflow(row).channel === selectedChannel)) {
             selectedChannel = channels.find(channel => scoped.some(row => activityWorkflow(row).channel === channel.id))?.id
@@ -492,6 +509,7 @@
           const button = runnerButton(item.title, () => {
             if (selectedChannel === item.id) return;
             selectedChannel = item.id;
+            inspectedActivity = null;
             renderActivities();
             channelList.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus();
           });
@@ -503,21 +521,64 @@
         platforms.textContent = channel.platforms;
         activities.replaceChildren();
         const channelRows = grouped.filter(row => (row.channel ?? 'unassigned') === channel.id);
-        if (!channelRows.length) {
-          const empty = paragraph('No activities are scheduled for this channel in the selected campaign.');
-          empty.className = 'mk-empty';
-          activities.append(empty);
-        }
         for (const lane of lanes) {
           const rows = channelRows.filter(item => item.lane === lane.id);
-          if (!rows.length) continue;
           const group = document.createElement('section');
           group.className = 'lane';
+          group.dataset.marketingLane = lane.id;
           const heading = document.createElement('h4');
+          heading.id = 'marketing-lane-' + lane.id;
+          group.setAttribute('aria-labelledby', heading.id);
           heading.append(lane.title, badge(String(rows.length)));
           group.append(heading);
-          for (const item of rows) group.append(renderActivity(item));
+          if (rows.length) {
+            const list = document.createElement('ul');
+            for (const { row } of rows) {
+              const item = document.createElement('li');
+              const trigger = runnerButton(row.title, () => selectActivity(row.id, true));
+              trigger.className = 'task-trigger';
+              trigger.dataset.marketingActivity = String(row.id);
+              trigger.setAttribute('aria-controls', inspector.id);
+              trigger.append(activityBadges(row));
+              item.append(trigger);
+              list.append(item);
+            }
+            group.append(list);
+          } else {
+            const empty = paragraph('No activities scheduled.');
+            empty.className = 'mk-empty';
+            group.append(empty);
+          }
           activities.append(group);
+        }
+        if (!channelRows.some(item => item.row.id === inspectedActivity)) inspectedActivity = null;
+        selectActivity(inspectedActivity);
+      }
+
+      function selectActivity(id: number | null, focus = false) {
+        inspectedActivity = id;
+        const row = ranked.find(item => item.id === id);
+        for (const trigger of activities.querySelectorAll<HTMLButtonElement>('[data-marketing-activity]')) {
+          trigger.setAttribute('aria-expanded', String(Number(trigger.dataset.marketingActivity) === id));
+        }
+        inspector.hidden = !row;
+        inspector.replaceChildren();
+        if (row) {
+          const header = document.createElement('header');
+          const heading = document.createElement('h4');
+          heading.id = 'marketing-task-heading';
+          heading.textContent = row.title;
+          heading.tabIndex = -1;
+          const close = runnerButton('Close details', () => {
+            selectActivity(null);
+            activities.querySelector<HTMLButtonElement>('[data-marketing-activity="' + row.id + '"]')?.focus();
+          });
+          header.append(heading, close);
+          inspector.append(header, renderActivity({ row, ...activityWorkflow(row) }));
+          if (focus) {
+            heading.focus({ preventScroll: true });
+            inspector.scrollIntoView({ block: 'nearest' });
+          }
         }
         syncRunButtons();
       }
@@ -526,21 +587,23 @@
         const destination = ranked.find(row => row.id === id);
         if (!destination) return;
         selectedChannel = activityWorkflow(destination).channel ?? 'unassigned';
+        inspectedActivity = id;
         selectCampaign(selectedCampaign && selectedCampaign !== destination.campaign_id ? destination.campaign_id : selectedCampaign);
-        const task = activities.querySelector<HTMLDetailsElement>('[data-marketing-activity="' + id + '"]');
-        if (!task) return;
-        task.open = true;
-        task.querySelector('summary')?.focus();
-        task.scrollIntoView({ block: 'nearest' });
+        inspector.querySelector<HTMLElement>('#marketing-task-heading')?.focus({ preventScroll: true });
+        inspector.scrollIntoView({ block: 'nearest' });
       }
 
-      function renderActivity({ row, automation, manual }: { row: typeof ranked[number]; automation: string | null; manual: string }) {
+      function activityBadges(row: typeof ranked[number]) {
         const title = document.createElement('span');
         title.className = 'task-title';
         const state = row.active ? row.blockers.length ? 'Blocked' : 'Ready' : row.status;
-        title.append(row.title, badge(row.priority), badge(state,
+        title.append(badge(row.priority), badge(state,
           state === 'Blocked' ? 'warning' : ['Ready', 'Completed'].includes(state) ? 'positive' : ''));
         if (row.overdue) title.append(badge('Overdue', 'warning'));
+        return title;
+      }
+
+      function renderActivity({ row, automation, manual }: { row: typeof ranked[number]; automation: string | null; manual: string }) {
         const body = document.createElement('div');
         body.className = 'task-body';
         const meta = paragraph([names.get(row.campaign_id), row.channel, row.owner, 'Due ' + row.due_on,
@@ -595,9 +658,7 @@
             ], view));
         edit.className = 'activity-editor';
         body.append(edit);
-        const task = detail(title, body);
-        task.dataset.marketingActivity = String(row.id);
-        return task;
+        return body;
       }
     } catch {
       if (!current()) return;
@@ -612,6 +673,7 @@
     board.hidden = true;
     runnerAvailable = false;
     selectedRun = null;
+    inspectedActivity = null;
     runnerVersion = '';
     runStates.clear();
     runner.open = false;
@@ -619,7 +681,8 @@
     runnerControls.replaceChildren();
     inbox.replaceChildren();
     drafts.replaceChildren();
-    [next, campaigns, activities].forEach(node => node.replaceChildren());
+    inspector.hidden = true;
+    [next, campaigns, activities, inspector].forEach(node => node.replaceChildren());
     filter.replaceChildren();
     channelList.replaceChildren();
     status.textContent = session ? 'Loading the marketing plan…' : 'Sign in with a HALO launch staff account.';
