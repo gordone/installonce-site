@@ -3,6 +3,7 @@ import BlueprintLayout from '../../components/BlueprintLayout.astro';
 import HaloLaunchOverview from '../../components/HaloLaunchOverview.astro';
 import HaloMarketingLaunch from '../../components/HaloMarketingLaunch.astro';
 import HaloAccount from '../../components/HaloAccount.astro';
+import HaloProjectPlan from '../../components/HaloProjectPlan.astro';
 ---
 <BlueprintLayout title="HALO Launch Dashboard" description="Staff overview of the HALO launch plan." noindex={true}>
   <section class="launch">
@@ -11,8 +12,10 @@ import HaloAccount from '../../components/HaloAccount.astro';
     <nav class="launch-links" aria-label="Launch administration">
       <a href="/admin/execution/">Mission Control</a>
       <a href="/admin/production/">Production control</a>
+      <a href="#project-plan">Project Plan</a>
     </nav>
     <HaloAccount />
+    <HaloProjectPlan />
     <HaloMarketingLaunch />
     <HaloLaunchOverview />
   </section>

@@ -1,0 +1,132 @@
+<section id="project-plan" class="project-plan" aria-labelledby="project-plan-heading">
+  <h2 id="project-plan-heading">Project Plan</h2>
+  <p data-project-message role="status">Sign in with a HALO launch staff account.</p>
+  <div data-project-board hidden>
+    <p data-project-source></p>
+    <label class="project-filter">Status
+      <select data-project-filter>
+        <option value="">All statuses</option>
+        <option value="check">Needs confirmation</option>
+        <option value="open">Open</option>
+        <option value="done">Reported done</option>
+      </select>
+    </label>
+    <p data-project-count role="status"></p>
+    <div data-project-lanes></div>
+  </div>
+</section>
+
+<style>
+  .project-plan{margin:1.5rem 0 2rem;scroll-margin-top:5rem;min-width:0}
+  .project-plan h2{font-size:1.55rem;line-height:1.2;margin:0 0 .8rem}
+  .project-plan p{margin:.4rem 0;color:#bac5be;overflow-wrap:anywhere}
+  .project-plan p:empty{display:none}
+  .project-filter{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
+  .project-filter select{font:inherit;color:inherit;background:#232624;border:1px solid #526257;border-radius:6px;padding:.35rem .6rem;max-width:100%}
+  .project-plan :is(select,:global(summary)):focus-visible{outline:2px solid #8bd6ae;outline-offset:2px}
+  .project-plan :global(.project-lane){border-block-start:1px solid #3b443e;padding:.85rem 0}
+  .project-plan :global(.project-lane h3){font-size:1.08rem;font-weight:700;line-height:1.3;margin:0 0 .55rem}
+  .project-plan :global(.project-tasks){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));align-items:start;gap:.5rem;list-style:none;padding:0;margin:0}
+  .project-plan :global(.project-task){border:1px solid #3b443e;border-radius:8px;background:#232624;padding:.55rem .7rem;min-width:0;overflow-wrap:anywhere}
+  .project-plan :global(summary){cursor:pointer;font-weight:650}
+  .project-plan :global(.project-meta){display:block;padding:.25rem 0;font-size:.88rem;color:#bac5be}
+  .project-plan :global(.project-meta[data-status="check"]){color:#f8d298}
+  .project-plan :global(.project-meta[data-status="done"]){color:#bcf2ce}
+</style>
+
+<script>
+  import { supabase } from '../scripts/halo-account';
+
+  const statuses = { check: 'Needs confirmation', open: 'Open', done: 'Reported done' } as const;
+  type Status = keyof typeof statuses;
+  type Task = [title: string, status: Status, target: string, owner: string, detail: string, unblocks?: string];
+  type ProjectPlan = { source: string; lanes: { title: string; tasks: Task[] }[] };
+  const root = document.querySelector<HTMLElement>('#project-plan')!;
+  const message = root.querySelector<HTMLElement>('[data-project-message]')!;
+  const board = root.querySelector<HTMLElement>('[data-project-board]')!;
+  const source = root.querySelector<HTMLElement>('[data-project-source]')!;
+  const filter = root.querySelector<HTMLSelectElement>('[data-project-filter]')!;
+  const count = root.querySelector<HTMLElement>('[data-project-count]')!;
+  const lanes = root.querySelector<HTMLElement>('[data-project-lanes]')!;
+  let snapshot: ProjectPlan | null = null;
+  let generation = 0;
+  let userId: string | null = null;
+
+  function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, className?: string) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function render() {
+    lanes.replaceChildren();
+    if (!snapshot) return;
+    let total = 0;
+    for (const [index, lane] of snapshot.lanes.entries()) {
+      const tasks = lane.tasks.filter((task) => !filter.value || task[1] === filter.value);
+      if (!tasks.length) continue;
+      total += tasks.length;
+      const row = element('section', undefined, 'project-lane');
+      const heading = element('h3', lane.title);
+      heading.id = 'project-lane-' + index;
+      row.setAttribute('aria-labelledby', heading.id);
+      const list = element('ul', undefined, 'project-tasks');
+      for (const [title, status, target, owner, detail, unblocks] of tasks) {
+        const item = element('li', undefined, 'project-task');
+        const disclosure = element('details');
+        const summary = element('summary', title);
+        const meta = element('span', [statuses[status], target, owner].filter(Boolean).join(' · '), 'project-meta');
+        meta.dataset.status = status;
+        summary.append(meta);
+        disclosure.append(summary, element('p', detail));
+        if (unblocks) disclosure.append(element('p', 'Unblocks: ' + unblocks));
+        item.append(disclosure);
+        list.append(item);
+      }
+      row.append(heading, list);
+      lanes.append(row);
+    }
+    count.textContent = total ? total + (total === 1 ? ' item' : ' items') : 'No items match this status.';
+  }
+
+  filter.addEventListener('change', render);
+  const client = supabase;
+  if (!client) message.textContent = 'HALO account sign-in is unavailable.';
+  else client.auth.onAuthStateChange((_event, session) => {
+    const nextId = session?.user.id ?? null;
+    if (nextId === userId) return;
+    userId = nextId;
+    const view = ++generation;
+    snapshot = null;
+    lanes.replaceChildren();
+    source.textContent = '';
+    count.textContent = '';
+    board.hidden = true;
+    filter.value = '';
+    message.textContent = nextId ? 'Loading Project Plan…' : 'Sign in with a HALO launch staff account.';
+    if (!nextId) return;
+    window.setTimeout(async () => {
+      if (view !== generation) return;
+      const { data: assignment, error: accessError } = await client.from('halo_launch_staff')
+        .select('user_id').eq('user_id', nextId).maybeSingle();
+      if (view !== generation) return;
+      if (accessError || !assignment) {
+        message.textContent = accessError ? 'Could not verify launch staff access.' : 'Launch staff access is required.';
+        return;
+      }
+      const { data, error } = await client.from('halo_launch_dashboard').select('snapshot')
+        .eq('id', 'project-plan').maybeSingle();
+      if (view !== generation) return;
+      if (error || !data || !Array.isArray(data.snapshot?.lanes)) {
+        message.textContent = error ? 'Could not load the Project Plan.' : 'No Project Plan has been loaded yet.';
+        return;
+      }
+      snapshot = data.snapshot as ProjectPlan;
+      source.textContent = snapshot.source;
+      render();
+      message.textContent = '';
+      board.hidden = false;
+    }, 0);
+  });
+</script>
