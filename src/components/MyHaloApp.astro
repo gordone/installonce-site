@@ -6,7 +6,9 @@ import { intelligenceConfig } from '../lib/halo-intelligence-config.mjs';
 import { brandHaloShell } from '../lib/halo-shell-brand.mjs';
 const config = intelligenceConfig(import.meta.env);
 const brandedBody = brandHaloShell(config.tiersEnabled ? freeBody : body);
-const policy = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; "
+const turnstileSiteKey = config.configured ? import.meta.env.PUBLIC_HALO_TURNSTILE_SITE_KEY : '';
+const turnstile = turnstileSiteKey ? ' https://challenges.cloudflare.com' : '';
+const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'self'; font-src 'self'; frame-src ${turnstile.trim() || "'none'"}; `
   + `connect-src 'self' ${config.api || ''} ${config.project || ''} https://us.i.posthog.com; `
   + "img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'";
 ---
@@ -36,6 +38,7 @@ const policy = "default-src 'self'; script-src 'self'; style-src 'self'; font-sr
     <form id="halo-signin-form" method="dialog">
       <label for="halo-signin-email">Email address</label>
       <input id="halo-signin-email" type="email" autocomplete="email" maxlength="254" required />
+      {turnstileSiteKey && <div id="halo-signin-turnstile" data-site-key={turnstileSiteKey}></div>}
       <p id="halo-signin-status" role="status" aria-live="polite"></p>
       <div class="dialog-actions"><button id="halo-signin-cancel" type="button" class="text-button">Back to HALO</button><button id="halo-signin-send" type="submit" class="button primary">Email me a sign-in link</button></div>
     </form>
@@ -44,9 +47,11 @@ const policy = "default-src 'self'; script-src 'self'; style-src 'self'; font-sr
     import { supabase } from '../scripts/halo-account';
     import '../scripts/halo-preview-analytics.mjs';
     import { createNativeHaloAuth } from '../scripts/halo-native-auth.mjs';
+    import { createHaloTurnstile } from '../scripts/halo-turnstile.mjs';
     import { intelligenceConfig } from '../lib/halo-intelligence-config.mjs';
     import manifest from '../generated/halo-intelligence-manifest.json';
     const config = intelligenceConfig(import.meta.env);
+    const widget = document.getElementById('halo-signin-turnstile');
     const auth = createNativeHaloAuth({
       client: config.configured ? supabase : null,
       dialog: document.getElementById('halo-signin-dialog'),
@@ -55,6 +60,7 @@ const policy = "default-src 'self'; script-src 'self'; style-src 'self'; font-sr
       send: document.getElementById('halo-signin-send'),
       cancel: document.getElementById('halo-signin-cancel'),
       status: document.getElementById('halo-signin-status'),
+      challenge: widget ? createHaloTurnstile(widget, widget.dataset.siteKey) : null,
       redirectTo: new URL('/my-halo/', location.origin).href,
     });
     // Reviewed build-time values only; never derive this bridge from search/hash/member data.

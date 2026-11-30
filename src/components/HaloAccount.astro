@@ -1,14 +1,16 @@
 ---
 const configured = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.env.PUBLIC_SUPABASE_ANON_KEY);
+const turnstileSiteKey = import.meta.env.PUBLIC_HALO_TURNSTILE_SITE_KEY;
 ---
 <div class="account" data-halo-account>
   {configured ? (
     <>
-      <form data-email-form>
-        <label>Email <input name="email" type="email" autocomplete="email" required /></label>
+      <form data-email-form method="post">
+        <label>Email <input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
+        {turnstileSiteKey && <div data-account-turnstile data-site-key={turnstileSiteKey}></div>}
         <button type="submit">Send sign-in code</button>
       </form>
-      <form data-code-form hidden>
+      <form data-code-form method="post" hidden>
         <label>Email code <input name="code" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6,10}" /></label>
         <button type="submit">Sign in</button>
         <button type="button" data-change-email>Change email</button>
@@ -32,6 +34,7 @@ const configured = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.en
 </style>
 <script>
   import { supabase } from '../scripts/halo-account';
+  import { createHaloTurnstile } from '../scripts/halo-turnstile.mjs';
   const root = document.querySelector<HTMLElement>('[data-halo-account]');
   if (root && supabase) {
     const client = supabase;
@@ -39,6 +42,9 @@ const configured = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.en
     const codeForm = root.querySelector<HTMLFormElement>('[data-code-form]')!;
     const sessionPanel = root.querySelector<HTMLElement>('[data-account-session]')!;
     const status = root.querySelector<HTMLElement>('[data-account-status]')!;
+    const widget = emailForm.querySelector<HTMLElement>('[data-account-turnstile]');
+    const challenge = widget ? createHaloTurnstile(widget, widget.dataset.siteKey) : null;
+    emailForm.addEventListener('focusin', () => { void challenge?.mount(); });
     const capture = (event: string) => (window as Window & {
       posthog?: { capture: (event: string) => void };
     }).posthog?.capture(event);
@@ -48,6 +54,7 @@ const configured = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.en
       sessionPanel.hidden = !session;
       root.querySelector('[data-account-email]')!.textContent = session?.user.email ?? '';
       if (session) {
+        challenge?.remove();
         codeForm.hidden = true;
         status.textContent = '';
       }
@@ -63,9 +70,16 @@ const configured = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.en
       event.preventDefault();
       email = String(new FormData(emailForm).get('email')).trim();
       void submit(emailForm, async () => {
+        const captchaToken = challenge?.takeToken();
+        if (challenge && !captchaToken) {
+          void challenge.mount();
+          return 'Complete verification, then try again.';
+        }
         const { error } = await client.auth.signInWithOtp({
-          email, options: { emailRedirectTo: location.origin + location.pathname + location.search },
-        });
+          email, options: { emailRedirectTo: location.origin + location.pathname,
+            ...(captchaToken ? { captchaToken } : {}) },
+        }).finally(() => { challenge?.remove(); });
+        if (error) void challenge?.mount();
         if (error) return 'Could not send a code. Check your email address and try again.';
         capture('auth_sign_in_code_requested');
         emailForm.hidden = true;
