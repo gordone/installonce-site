@@ -19,11 +19,11 @@
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",
     "lucide-react": "^1.80.0",
-    "posthog-js": "^1.455.2",
+    "posthog-js": "^1.455.4",
     "posthog-node": "^6.1.0",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.0"
+    "@electric-sql/pglite": "^0.6.1"
   }
 }
