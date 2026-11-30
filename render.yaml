@@ -9,6 +9,30 @@ services:
         # Keep in sync with .node-version; this overrides the file on Render.
         value: 22.23.4
     headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: "camera=(), microphone=(), geolocation=(), payment=()"
+      - path: /*
+        name: Strict-Transport-Security
+        value: "max-age=86400"
+      - path: /admin/*
+        name: X-Frame-Options
+        value: DENY
+      - path: /admin/*
+        name: Content-Security-Policy
+        value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+      - path: /admin/*
+        name: Cache-Control
+        value: private, no-store
+      - path: /admin/*
+        name: Referrer-Policy
+        value: no-referrer
       - path: /my-halo/*
         name: X-Frame-Options
         value: DENY

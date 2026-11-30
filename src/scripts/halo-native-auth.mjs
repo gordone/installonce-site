@@ -1,5 +1,5 @@
 /** Supabase session bridge. UI methods never assert an owner or log account data. */
-export function createNativeHaloAuth({ client, dialog, form, email, send, cancel, status, redirectTo,
+export function createNativeHaloAuth({ client, dialog, form, email, send, cancel, status, redirectTo, challenge = null,
   schedule = (callback) => setTimeout(callback, 0) }) {
   const listeners = new Set();
   let pending = null;
@@ -8,6 +8,7 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
     const current = pending;
     if (!current) return;
     pending = null;
+    challenge?.remove();
     email.value = ''; email.disabled = false; send.disabled = false; status.textContent = '';
     if (dialog.open) dialog.close();
     if (accepted) current.resolve();
@@ -22,18 +23,27 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
     if (!current || current.sending || current.sent || !form.reportValidity()) return;
     const address = email.value.trim();
     if (!address || address.length > 254) return;
+    const captchaToken = challenge?.takeToken();
+    if (challenge && !captchaToken) {
+      status.textContent = 'Complete verification, then try again.';
+      void challenge.mount();
+      return;
+    }
     current.sending = true; send.disabled = true; email.disabled = true;
     status.textContent = 'Sending your sign-in link…';
     try {
       const { error } = await client.auth.signInWithOtp({ email: address,
-        options: { emailRedirectTo: redirectTo } });
+        options: { emailRedirectTo: redirectTo, ...(captchaToken ? { captchaToken } : {}) } });
       if (pending !== current) return;
       if (error) throw new Error();
+      challenge?.remove();
       current.sent = true;
       status.textContent = 'Check your inbox. Open the sign-in link in this browser, then return here. You can close this window while you wait.';
     } catch {
       if (pending !== current) return;
       current.sending = false; send.disabled = false; email.disabled = false;
+      challenge?.remove();
+      void challenge?.mount();
       status.textContent = 'We could not send the sign-in link. Please try again.';
     }
   }
@@ -67,6 +77,7 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
       email.value = ''; email.disabled = false; send.disabled = false;
       status.textContent = 'Use your HALO account email. New accounts follow the existing HALO sign-up settings.';
       dialog.showModal(); email.focus();
+      void challenge?.mount();
       return promise;
     },
     async getAccessToken() {

@@ -9,7 +9,7 @@ class Element extends EventTarget {
   close() { this.open = false; this.dispatchEvent(new Event('close')); }
   focus() {}
 }
-function setup({ signedIn = false, missing = false } = {}) {
+function setup({ signedIn = false, missing = false, challenge = null } = {}) {
   const dialog = new Element(), form = new Element(), email = new Element();
   const send = new Element(), cancel = new Element(), status = new Element();
   let session = signedIn ? { access_token: 'synthetic-access' } : null;
@@ -25,7 +25,7 @@ function setup({ signedIn = false, missing = false } = {}) {
     } } }; },
   } };
   const auth = createNativeHaloAuth({ client: missing ? null : client, dialog, form, email,
-    send, cancel, status, redirectTo: 'https://thehalomethod.co/my-halo/',
+    send, cancel, status, redirectTo: 'https://thehalomethod.co/my-halo/', challenge,
     schedule: (fn) => scheduled.push(fn) });
   return { auth, client, dialog, form, email, send, cancel, status, requests,
     async tick() { await Promise.resolve(); await Promise.resolve(); },
@@ -72,6 +72,25 @@ test('invalid form does not call OTP', async () => {
   const s = setup(); const promise = s.auth.signIn(); await s.tick(); s.form.valid = false;
   s.email.value = 'bad'; s.form.dispatchEvent(new Event('submit')); await s.tick();
   assert.equal(s.requests.length, 0); s.auth.dispose(); await assert.rejects(promise);
+});
+test('Turnstile blocks OTP without a token and hands Supabase the one-time token', async () => {
+  let token;
+  let mounts = 0, removals = 0;
+  const s = setup({ challenge: {
+    mount() { mounts++; },
+    takeToken() { const value = token; token = undefined; return value; },
+    remove() { removals++; },
+  } });
+  const promise = s.auth.signIn(); await s.tick();
+  s.email.value = 'synthetic@example.test'; s.form.dispatchEvent(new Event('submit'));
+  await s.tick();
+  assert.equal(mounts, 2);
+  assert.equal(s.requests.length, 0);
+  token = 'synthetic-single-use-token';
+  s.form.dispatchEvent(new Event('submit')); await s.tick();
+  assert.equal(s.requests[0].options.captchaToken, 'synthetic-single-use-token');
+  assert.equal(removals, 1);
+  s.auth.dispose(); await assert.rejects(promise);
 });
 test('upstream failures have fixed UI messages and allow retry', async () => {
   const s = setup(); const promise = s.auth.signIn(); await s.tick();

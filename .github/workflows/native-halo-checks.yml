@@ -11,8 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version-file: .node-version
           cache: npm
@@ -30,6 +32,7 @@ jobs:
           PUBLIC_HALO_INTELLIGENCE_API_URL: https://api.halo.test
           PUBLIC_SUPABASE_URL: https://synthetic.supabase.co
           PUBLIC_SUPABASE_ANON_KEY: sb_publishable_synthetic_public_project_key
+          PUBLIC_HALO_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
 
       - name: Build selected-tester Free and Plus preview with synthetic settings
         run: npm run build && node scripts/test-native-halo-build.mjs
