@@ -1,11 +1,18 @@
-const events = new Set(['halo_preview_active','halo_preview_feature_used','halo_preview_price_feedback']);
+const events = new Set(['halo_preview_active','halo_preview_feature_used','halo_preview_price_feedback','halo_insights_opened','halo_insight_feedback']);
 const features = new Set(['interpretation','home','create','today','review','halos','plus','account','library','repeat',
-  'initial_generation','activation','day_report','evidence','milestone_check','weekly_repeat','identity_edit','saved_change']);
+  'initial_generation','activation','day_report','evidence','milestone_check','weekly_repeat','identity_edit','saved_change','insights']);
 const choices = new Set(['monthly','annual','prefer_free','not_yet']);
 export function previewProperties(detail) {
   if (!detail || !events.has(detail.event) || !['free','plus_preview'].includes(detail.tier)) return null;
   const properties = {halo_schema:2,surface:'my_halo_preview',tier:detail.tier,$process_person_profile:false,$geoip_disable:true};
-  if (detail.event==='halo_preview_price_feedback') {
+  if (detail.event==='halo_insights_opened' || detail.event==='halo_insight_feedback') {
+    if (!['personal','community','execution'].includes(detail.category)) return null;
+    properties.category=detail.category;
+    if (detail.event==='halo_insight_feedback') {
+      if (!['shown','accepted','attempted','helped','not_helped','dismissed','not_tried'].includes(detail.feedback)) return null;
+      properties.feedback=detail.feedback;
+    }
+  } else if (detail.event==='halo_preview_price_feedback') {
     if (!choices.has(detail.choice)) return null;
     properties.choice=detail.choice;
   } else {
