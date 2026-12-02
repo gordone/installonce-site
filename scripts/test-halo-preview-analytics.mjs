@@ -22,3 +22,19 @@ test('consent DNT and GPC guard all tracking; opted-in events retain random visi
   assert.equal(JSON.parse(sent[1].body).properties.distinct_id,visitor);
   assert.equal(sent[0].credentials,'omit'); assert.equal(sent[0].referrerPolicy,'no-referrer');
 });
+
+
+test('Insights analytics allow bounded categories and feedback, never member text or IDs',()=>{
+  const input={event:'halo_insight_feedback',tier:'plus_preview',category:'personal',feedback:'helped',
+    owner:'private',halo_id:'private',insight_id:'private',reflection:'private'};
+  const result=previewProperties(input);
+  assert.equal(result.category,'personal'); assert.equal(result.feedback,'helped');
+  assert.ok(!JSON.stringify(result).includes('private'));
+  assert.equal(previewProperties({...input,category:'free text'}),null);
+  assert.equal(previewProperties({...input,feedback:'free text'}),null);
+  const sent=[];
+  const capture=createPreviewCapture({storage:{getItem:()=>null,setItem:()=>{}},navigator:{},token:'phc_synthetic',
+    randomId:()=>visitor,fetcher:async(...args)=>{sent.push(args);}});
+  assert.equal(capture(input),false); assert.equal(sent.length,0);
+  assert.equal(previewProperties({event:'halo_insights_opened',tier:'free',category:'execution'}).category,'execution');
+});
