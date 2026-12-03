@@ -1,0 +1,101 @@
+---
+import BlueprintLayout from '../components/BlueprintLayout.astro';
+import blueprints from '../data/blueprints.json';
+import { intelligenceConfig } from '../lib/halo-intelligence-config.mjs';
+
+const { myHaloPath } = intelligenceConfig(import.meta.env);
+const pages = [
+  { title: 'Blueprint library', url: '/method/#blueprints', description: 'Browse the original HALO Blueprints by topic.', keywords: 'all templates library browse examples', featured: true },
+  { title: 'My HALO', url: myHaloPath, description: 'Open your practice and saved Identity Cards.', keywords: 'home app identity dashboard sign in login saved plans my halos account practice emails reminders notifications', featured: true },
+  { title: '1 · 60 · 7 practice', url: '/1607/', description: 'One identity, 60 seconds, seven days.', keywords: '1607 one sixty seven timer routine habit daily how it works', featured: true },
+  { title: 'Build a Blueprint', url: '/build/', description: 'Start a Blueprint of your own.', keywords: 'create generate custom start new plan goal intention', featured: true },
+  { title: 'The HALO Method book', url: '/book/', description: 'Explore the book and reader materials.', keywords: 'buy order reading author readers resources', featured: true },
+  { title: 'Community', url: '/community/', description: 'Open the HALO community.', keywords: 'share discussion members group' },
+  { title: 'Settings', url: '/settings/', description: 'Manage browser preferences and optional analytics.', keywords: 'privacy consent analytics preferences account settings' },
+  { title: 'About The HALO Method', url: '/method/#origin', description: 'Read how HALO began.', keywords: 'about founder origin gordon ebanks patricia moreno' },
+];
+const aliases: Record<string, string> = {
+  'debt-free': 'debt credit cards repayments budget',
+  'financial-organization': 'money bills budgeting paperwork',
+  'wealth-building': 'wealth investing savings financial',
+  rested: 'sleep insomnia bedtime rest tired',
+  fitness: 'workout exercise strength training movement',
+  calm: 'stress overwhelm composure',
+  creation: 'write writing writer book novel manuscript art creative',
+  'the-side-build': 'project startup side hustle business',
+};
+const results = [
+  ...pages.map((page) => ({ ...page, category: 'Page' })),
+  ...blueprints.map((item) => ({
+    title: item.title, url: `/blueprints/${item.id}/`, description: item.identity,
+    category: `Blueprint · ${item.domain}`, featured: false,
+    keywords: `${item.domain} ${item.question} ${aliases[item.id] || ''}`,
+  })),
+];
+---
+<BlueprintLayout title="Search HALO" description="Find public HALO pages and Blueprints." noindex>
+  <section class="search-area" aria-labelledby="search-heading">
+    <h1 id="search-heading">Search HALO</h1>
+    <form role="search" aria-label="HALO site search" data-site-search hidden>
+      <label for="halo-site-query">Find a page or Blueprint</label>
+      <input id="halo-site-query" type="search" maxlength="120" autocomplete="off" placeholder="Try writing, sleep, or account" />
+    </form>
+    <p role="status" aria-live="polite" class="search-status" data-site-search-status>Popular pages</p>
+    <ul class="search-results" data-site-search-results>
+      {results.map((item) => (
+        <li data-search-item data-featured={item.featured ? 'yes' : 'no'} data-keywords={item.keywords} hidden={!item.featured}>
+          <a href={item.url}>
+            <span class="result-title" data-title>{item.title}</span>
+            <span class="result-category">{item.category}</span>
+            <span class="result-description" data-description>{item.description}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BlueprintLayout>
+<style>
+  .search-area{width:min(45rem,calc(100% - 2rem));margin:3rem auto 0;min-height:60vh}
+  .search-area h1{font-size:2.65rem;line-height:1.14;margin:0 0 1.3rem;letter-spacing:0}
+  form label{display:block;font-weight:700;margin-bottom:.4rem}
+  input{width:100%;min-height:3rem;padding:.65rem .85rem;background:#fff;border:1px solid #757d7a}
+  .search-status{font-size:.95rem;color:#43524c;margin:1.25rem 0 .45rem;min-height:1.5em}
+  .search-results{list-style:none;margin:0;padding:0;border-top:1px solid #dce3df}
+  .search-results:empty{border:0}
+  li{border-bottom:1px solid #dce3df}
+  li a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .8rem;padding:.8rem .4rem;text-decoration:none;overflow-wrap:anywhere}
+  li a:hover{background:#f1f7f4}
+  li a:hover .result-title,.result-title{text-decoration:underline;text-underline-offset:.17em}
+  .result-title{font-weight:700;color:#194d3a}
+  .result-category,.result-description{color:#43524c;font-size:.95rem}
+  .result-description{grid-column:1/-1}
+  @media(max-width:30rem){.search-area{margin-top:1.5rem}.search-area h1{font-size:2rem}li a{grid-template-columns:1fr}.result-category{grid-row:2}}
+</style>
+<script>
+  import { searchSite } from '../lib/halo-site-search.mjs';
+
+  const form = document.querySelector<HTMLFormElement>('[data-site-search]')!;
+  const input = form.querySelector<HTMLInputElement>('input')!;
+  const list = document.querySelector<HTMLUListElement>('[data-site-search-results]')!;
+  const status = document.querySelector<HTMLElement>('[data-site-search-status]')!;
+  const entries = Array.from(list.querySelectorAll<HTMLLIElement>('[data-search-item]'), (element) => ({
+    element,
+    title: element.querySelector('[data-title]')!.textContent || '',
+    description: element.querySelector('[data-description]')!.textContent || '',
+    keywords: element.dataset.keywords || '',
+  }));
+  function render() {
+    const query = input.value.trim();
+    const matches = query ? searchSite(entries, query) : entries.filter(({element}) => element.dataset.featured === 'yes');
+    const visible = new Set(matches);
+    for (const entry of entries) entry.element.hidden = !visible.has(entry);
+    for (const {element} of matches) list.append(element);
+    status.textContent = !query ? 'Popular pages' : matches.length
+      ? `${matches.length} result${matches.length === 1 ? '' : 's'}`
+      : 'No matches. Try a different word or a shorter phrase.';
+  }
+  form.addEventListener('submit', (event) => { event.preventDefault(); render(); });
+  input.addEventListener('input', render);
+  form.hidden = false;
+  render();
+</script>
