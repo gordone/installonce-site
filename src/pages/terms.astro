@@ -1,0 +1,24 @@
+---
+import HaloPolicyPage from '../components/HaloPolicyPage.astro';
+import { MEMBER_POLICIES } from '../lib/halo-member-policies.mjs';
+---
+<HaloPolicyPage page="terms" title="Terms of Service" version={MEMBER_POLICIES.terms}
+  summary="These terms explain what you can expect from HALO and what we ask when you use a HALO account.">
+  <h2>Your account</h2>
+  <p>These terms apply to the website and member features provided by The HALO Method. You must be at least 18 to create an account. Use an email address you control, keep sign-in links private, and tell us promptly if you suspect unauthorized access. You can browse public material without joining.</p>
+
+  <h2>Using HALO</h2>
+  <p>HALO offers practice and reflection tools. It does not provide medical, mental health, legal, or financial advice. Drafts and suggestions, including AI-generated output, may be incomplete or wrong. Review them before acting. HALO does not guarantee any particular result.</p>
+  <p>You may use our materials for your personal practice. You may not redistribute or sell our original materials without permission, except where a feature or applicable law allows it. Do not misuse another person’s data, impersonate others, harass anyone, post unlawful content, or interfere with the service.</p>
+
+  <h2>Your work and community sharing</h2>
+  <p>You keep ownership of the original material you add. You give us permission to store, process, and display it as needed to provide the features you use. You choose whether to submit content to the community. If you share a Blueprint with copying or editing enabled, other members may use those controls to make their own copies. Removing your submission may not remove copies already made. Only share material you have the right to share.</p>
+  <p>We may review or remove community material or restrict access for abuse, safety, or legal reasons. Contact us to ask about a moderation decision.</p>
+
+  <h2>Optional features and purchases</h2>
+  <p>Creating a member account does not authorize a payment, subscribe you to practice reminders, or enable optional analytics. A purchase made through another retailer is subject to that retailer’s terms. Any paid HALO offer must disclose its price, billing, renewal, and cancellation terms before you agree to pay.</p>
+
+  <h2>Changes, account closure, and questions</h2>
+  <p>You may stop using HALO at any time. See the <a href="/privacy/">Privacy Notice</a> for your data choices and how to request account closure. If we make material changes to these terms, we will give reasonable notice and ask for fresh agreement when required. Nothing here limits rights that applicable law does not allow you to waive.</p>
+  <p>Questions? Email <a href="mailto:hello@thehalomethod.co">hello@thehalomethod.co</a>.</p>
+</HaloPolicyPage>

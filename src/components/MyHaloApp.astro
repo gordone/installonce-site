@@ -4,6 +4,7 @@ import freeBody from '../generated/halo-intelligence-free-body.html?raw';
 import manifest from '../generated/halo-intelligence-manifest.json';
 import { intelligenceConfig } from '../lib/halo-intelligence-config.mjs';
 import { brandHaloShell } from '../lib/halo-shell-brand.mjs';
+import HaloMemberAgreement from './HaloMemberAgreement.astro';
 const config = intelligenceConfig(import.meta.env);
 const brandedBody = brandHaloShell(config.tiersEnabled ? freeBody : body);
 const turnstileSiteKey = config.configured ? import.meta.env.PUBLIC_HALO_TURNSTILE_SITE_KEY : '';
@@ -32,12 +33,16 @@ const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'se
 <body>
   {!config.configured && <p class="halo-connection-notice">Account connection is being configured. You can explore the clearly labeled example; your earlier practice remains at <a href="/app/">My HALO practice</a>.</p>}
   <Fragment set:html={brandedBody} />
+  {import.meta.env.PUBLIC_HALO_MEMBER_POLICIES_ENABLED === '1' &&
+    <nav class="halo-legal-links" aria-label="Member policies"><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy &amp; choices</a></nav>}
   <dialog id="halo-signin-dialog" aria-labelledby="halo-signin-title" aria-describedby="halo-signin-privacy">
     <h2 id="halo-signin-title">Connect your HALO account.</h2>
     <p id="halo-signin-privacy">Use the same account as the HALO community. We’ll email you a sign-in link when you ask for it.</p>
     <form id="halo-signin-form" method="dialog">
       <label for="halo-signin-email">Email address</label>
       <input id="halo-signin-email" type="email" autocomplete="email" maxlength="254" required />
+      {import.meta.env.PUBLIC_HALO_MEMBER_POLICIES_ENABLED === '1' &&
+        <HaloMemberAgreement id="halo-signin-member-agreement" />}
       {turnstileSiteKey && <div id="halo-signin-turnstile" data-site-key={turnstileSiteKey}></div>}
       <p id="halo-signin-status" role="status" aria-live="polite"></p>
       <div class="dialog-actions"><button id="halo-signin-cancel" type="button" class="text-button">Back to HALO</button><button id="halo-signin-send" type="submit" class="button primary">Email me a sign-in link</button></div>
@@ -60,6 +65,7 @@ const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'se
       send: document.getElementById('halo-signin-send'),
       cancel: document.getElementById('halo-signin-cancel'),
       status: document.getElementById('halo-signin-status'),
+      agreement: document.getElementById('halo-signin-member-agreement'),
       challenge: widget ? createHaloTurnstile(widget, widget.dataset.siteKey) : null,
       redirectTo: new URL('/my-halo/', location.origin).href,
     });

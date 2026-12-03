@@ -1,0 +1,56 @@
+---
+import HaloPolicyPage from '../components/HaloPolicyPage.astro';
+import { MEMBER_POLICIES } from '../lib/halo-member-policies.mjs';
+---
+<HaloPolicyPage page="privacy" title="Privacy Notice" version={MEMBER_POLICIES.privacy}
+  summary="Your account, your work, and your choices. Here’s what HALO uses to run the service and what you can control.">
+  <h2>What we collect and why</h2>
+  <ul>
+    <li><strong>Account and signup:</strong> Your email address, account identifier, verification and sign-in records, and the versions of the membership policies presented when you joined. We use these to operate and secure accounts and document agreement.</li>
+    <li><strong>My HALO:</strong> Identity Cards, plans, notes, evidence, and progress you choose to save. We use these to deliver and sync your practice. Some features also keep drafts or preferences in your browser. Avoid entering sensitive details that are not needed for your practice.</li>
+    <li><strong>Generation and community:</strong> When you use AI-assisted features, relevant text may be sent to an AI service to generate or revise suggestions. Community submissions and profiles are visible according to the feature’s audience and visibility settings. Do not include private material in community submissions.</li>
+    <li><strong>Email and support:</strong> We use your email to send requested sign-in messages and respond to support requests. If you opt in to practice reminders, we also use your frequency, time zone, delivery and unsubscribe status to manage those messages.</li>
+    <li><strong>Security and optional usage:</strong> Hosting and anti-abuse services may process technical information such as IP address, browser, request and verification signals. If you opt in to usage analytics, we send selected product events with a browser identifier and may include campaign codes.</li>
+  </ul>
+
+  <h2>Who helps run HALO</h2>
+  <p>Our providers include Supabase for authentication and storage, Render for hosting, Cloudflare Turnstile when configured for abuse prevention, Resend for practice email delivery, PostHog for optional usage analytics, and OpenAI when AI generation uses that provider. External retailers and websites apply their own notices. We may share information when required by law, to investigate abuse, or to protect legal rights and safety.</p>
+
+  <h2>How long information is kept</h2>
+  <p>We keep information as needed to provide the features you use and handle account, security, legal, and unsubscribe obligations. We may retain limited records where necessary to honor an opt-out, prevent abuse, or comply with law. Information in backups may remain until those backups expire.</p>
+
+  <h2 id="choices">Your choices</h2>
+  <p>Turn practice reminders off in <strong>Account → Practice emails</strong> or use the unsubscribe link in a reminder. This does not turn off requested sign-in emails.</p>
+  <label><input type="checkbox" id="halo-privacy-analytics" disabled /> Share optional usage analytics on this browser</label>
+  <p id="halo-privacy-analytics-status" role="status">Analytics is optional and does not affect your membership.</p>
+
+  <h2>Access, correction, deletion, and privacy questions</h2>
+  <p>Email <a href="mailto:hello@thehalomethod.co?subject=HALO%20privacy%20request">hello@thehalomethod.co</a> to ask about your data, request a copy or correction, ask to close your account, or raise a privacy concern. We may need to verify that you control the account before we act. Depending on where you live, you may also have rights to restrict or object to processing, receive portable copies, or complain to your privacy regulator.</p>
+  <p>HALO accounts are intended for adults aged 18 and older. Tell us if you believe a minor has created an account. We will give notice of material privacy changes as appropriate, and we do not treat agreement to the Terms as permission for optional analytics or reminder emails.</p>
+</HaloPolicyPage>
+<script>
+  const checkbox = document.querySelector<HTMLInputElement>('#halo-privacy-analytics')!;
+  const status = document.querySelector<HTMLElement>('#halo-privacy-analytics-status')!;
+  const key = 'halo.analytics.opt-in';
+  const browserOptOut = navigator.doNotTrack === '1' ||
+    (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl;
+  try {
+    checkbox.checked = !browserOptOut && localStorage.getItem(key) === 'yes';
+    checkbox.disabled = Boolean(browserOptOut);
+    if (browserOptOut) status.textContent = 'Optional analytics is off because of your browser privacy setting.';
+    checkbox.addEventListener('change', () => {
+      try {
+        localStorage.setItem(key, checkbox.checked ? 'yes' : 'no');
+        if (!checkbox.checked) {
+          localStorage.removeItem('halo.analytics.visitor');
+          localStorage.removeItem('halo.analytics.campaign');
+        }
+        status.textContent = checkbox.checked ? 'Optional analytics is on for this browser.' : 'Optional analytics is off for this browser.';
+      } catch {
+        checkbox.checked = false;
+        checkbox.disabled = true;
+        status.textContent = 'Unable to save this preference on this browser.';
+      }
+    });
+  } catch { status.textContent = 'Unable to access the preference on this browser.'; }
+</script>
