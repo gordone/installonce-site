@@ -1,5 +1,6 @@
 ---
 import HaloPolicyPage from '../components/HaloPolicyPage.astro';
+import HaloLegalMailingAddress from '../components/HaloLegalMailingAddress.astro';
 import { MEMBER_POLICIES } from '../lib/halo-member-policies.mjs';
 ---
 <HaloPolicyPage page="privacy" title="Privacy Notice" version={MEMBER_POLICIES.privacy}
@@ -28,6 +29,8 @@ import { MEMBER_POLICIES } from '../lib/halo-member-policies.mjs';
 
   <h2 id="privacy-requests">Access, correction, deletion, and privacy questions</h2>
   <p>Email <a href="mailto:hello@thehalomethod.co?subject=HALO%20privacy%20request">hello@thehalomethod.co</a> to ask about your data, request a copy or correction, ask to close your account, or raise a privacy concern. We may need to verify that you control the account before we act. Depending on where you live, you may also have rights to restrict or object to processing, receive portable copies, or complain to your privacy regulator.</p>
+  <p>You can also write to:</p>
+  <HaloLegalMailingAddress />
   <p>HALO accounts are intended for adults aged 18 and older. Tell us if you believe a minor has created an account. We will give notice of material privacy changes as appropriate, and we do not treat agreement to the Terms as permission for optional analytics or reminder emails.</p>
 </HaloPolicyPage>
 <script>

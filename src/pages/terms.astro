@@ -1,5 +1,6 @@
 ---
 import HaloPolicyPage from '../components/HaloPolicyPage.astro';
+import HaloLegalMailingAddress from '../components/HaloLegalMailingAddress.astro';
 import { MEMBER_POLICIES } from '../lib/halo-member-policies.mjs';
 ---
 <HaloPolicyPage page="terms" title="Terms of Service" version={MEMBER_POLICIES.terms}
@@ -21,4 +22,5 @@ import { MEMBER_POLICIES } from '../lib/halo-member-policies.mjs';
   <h2>Changes, account closure, and questions</h2>
   <p>You may stop using HALO at any time. See the <a href="/privacy/">Privacy Notice</a> for your data choices and how to request account closure. If we make material changes to these terms, we will give reasonable notice and ask for fresh agreement when required. Nothing here limits rights that applicable law does not allow you to waive.</p>
   <p>Questions? Email <a href="mailto:hello@thehalomethod.co">hello@thehalomethod.co</a>.</p>
+  <HaloLegalMailingAddress />
 </HaloPolicyPage>
