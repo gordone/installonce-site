@@ -1,7 +1,7 @@
 {
   "repository": "gordone/halo-intelligence-mvp",
-  "commit": "c2d7935e8e571eee08f6f2baa030b5599c75526c",
-  "publicPath": "/halo-intelligence/c2d7935e8e571eee08f6f2baa030b5599c75526c",
+  "commit": "e7d752d19afbad2f98017c3a35aebcb22d9cafea",
+  "publicPath": "/halo-intelligence/e7d752d19afbad2f98017c3a35aebcb22d9cafea",
   "files": {
     "index.html": "fb9fdd3a808b5ffaf0212df8c38badae2e631e3220b3eff2d53318d6bdb989a5",
     "review.js": "aae3baf482e894587e684e0b2b885740909217351ab91bdfc1a3b3ce507dac70",
@@ -10,8 +10,8 @@
     "auth-adapter.js": "57e0ecd29b2b752cea014749d6c567aeb233ca9a10bb1616284ad43c80053162",
     "example.json": "ddaa3cb4764a1ce04ead4e5bfde054b12ac64078b198dd927083cc79a1568239",
     "free.html": "b39228770506c31b69d887e55149e8608be2c36ac9dc445e359f8dc17d63fd07",
-    "free.js": "b126ca8c13f3c4fbcc91cbe30b626122ebdea63a8b3f508ec6c4f3f429058de7",
-    "free.css": "bf6766538969910aea3ba6d4af114a693408bb046cab147362eca3bb7103c778",
+    "free.js": "84b8db50de3c64eacb58cc7a2e583044fb97ab76642b968078684ef4e5aa3290",
+    "free.css": "a1e3f697114661b52f0581c1ce797d6925c2a56285b79ffc7e0928ea7387590c",
     "free-example.json": "772ea104a54e6353179efe03f7f36d37fbe93b917267c57aadba77f6ae7f517f",
     "official-blueprints.json": "8095452d6791a5aea4b5640a88179a62ed2580328f834dadc6de99ac2cc8d0ac",
     "practice1607.js": "1af5645dbcceffbba0d0fb96b3fe2b13d24f3707d24e132958c54f06686728d4",
