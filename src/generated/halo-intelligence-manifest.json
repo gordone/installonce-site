@@ -1,20 +1,20 @@
 {
   "repository": "gordone/halo-intelligence-mvp",
-  "commit": "d4d1e0c8d0d35e98790320e4a1046b19973cb838",
-  "publicPath": "/halo-intelligence/d4d1e0c8d0d35e98790320e4a1046b19973cb838",
+  "commit": "73da3be4bf3e74170f23cb6f53f3e799c7714c0b",
+  "publicPath": "/halo-intelligence/73da3be4bf3e74170f23cb6f53f3e799c7714c0b",
   "files": {
-    "index.html": "4891978f764c3bc6367a37db3b253a52933fe050eb38b04c909239785b4ecf35",
-    "review.js": "200b486402a6d73e5852c540049453557da1673b18b6ef3399a2fe8784e513f4",
+    "index.html": "fb9fdd3a808b5ffaf0212df8c38badae2e631e3220b3eff2d53318d6bdb989a5",
+    "review.js": "aae3baf482e894587e684e0b2b885740909217351ab91bdfc1a3b3ce507dac70",
     "screens.js": "45ef25edbe9d4e790288a6aa00ac23e7f817eede96ae8308cbe0d7eb7e454513",
     "review.css": "3d8f905c4a03162f426083a010cd608292deaa6e904a210bd4254dc051718d7d",
     "auth-adapter.js": "57e0ecd29b2b752cea014749d6c567aeb233ca9a10bb1616284ad43c80053162",
     "example.json": "ddaa3cb4764a1ce04ead4e5bfde054b12ac64078b198dd927083cc79a1568239",
     "free.html": "b39228770506c31b69d887e55149e8608be2c36ac9dc445e359f8dc17d63fd07",
-    "free.js": "a49a1d672e4550a00966c71d732a3cf96062e7e74d2f5e58f27a278b351417cf",
-    "free.css": "bf6766538969910aea3ba6d4af114a693408bb046cab147362eca3bb7103c778",
+    "free.js": "6cf9499c35ba7a8cea2efe0a58437e48d76a17d26f8c03efc41e997de97d9b1c",
+    "free.css": "59f10389b561fa79a81238c59000450bb0a5fcb346f199c959d32b1042bfab33",
     "free-example.json": "772ea104a54e6353179efe03f7f36d37fbe93b917267c57aadba77f6ae7f517f",
     "official-blueprints.json": "8095452d6791a5aea4b5640a88179a62ed2580328f834dadc6de99ac2cc8d0ac",
-    "practice1607.js": "1af5645dbcceffbba0d0fb96b3fe2b13d24f3707d24e132958c54f06686728d4",
+    "practice1607.js": "770ea39c80bd2df71c648f68ccb02dbe9a4fe1ca4d8f252cf3cf11fd9d0e1508",
     "practice1607.css": "5000ea08f7a8a39694cbe6cd68a277ac606d45dab3a87aed6265331955adfefd",
     "my-halo-examples.json": "797a3aea0aabd185c2380d55d7ccead679749c9c15e71a1ee4673fa69f2bd3e8",
     "Anton-Regular.ttf": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab",
@@ -25,6 +25,6 @@
     "Caveat-OFL.txt": "1f9d81d094273d82f3898a1ee8b598a717d050ecbf5ff7bede105b704880157b",
     "halo-1607-tagline.png": "a72c83f17b42071b4db7caaafe5be145c0e3b1ea955c33a8358f85b3e4b7e878"
   },
-  "body_template_sha256": "6becf8bcbf0b82886d829b12ce29d59a4560bcb2853db365853ff44488810b2d",
+  "body_template_sha256": "024bcdf70911b9b77845e0beaba976948e41cb83d17e1584661007d9feaf7288",
   "free_body_template_sha256": "bb11cddc145ffa74623d859503f6eaa5bed032b4ab7412bd88356ab6db2ddcd3"
 }
