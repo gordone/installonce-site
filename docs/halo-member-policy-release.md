@@ -2,7 +2,8 @@
 
 ## Review before publication
 
-- Confirm the contracting entity and privacy controller's legal name, business address and monitored contact. Replace the brand-only operator wording where needed. Confirm the proposed adult-only signup rule, launch markets, accessibility of support, and the process for verified privacy requests.
+- **Confirmed:** Install Once LLC is the contracting entity and privacy controller.
+- **Open:** Confirm the business mailing address for publication. Provision `hello@thehalomethod.co` and test receiving and replying to a privacy request. Confirm the proposed adult-only signup rule, launch markets, accessibility of support, and the process for verified privacy requests.
 - Validate the actual processor list, AI provider settings, data residency, subprocessors, international transfers and retention/backup rules. Add any regional disclosures required for the launch audience, including purposes and legal bases, retention periods or criteria, and rights and complaint contacts. Check community copying and account-erasure behavior against the final wording.
 - Approve both policies and archive the exact released text under its version before changing any policy copy. The date-like string is a version identifier, not an asserted effective date. Add the confirmed effective date to the approved text before publishing.
 - Review mobile app disclosures separately before its app-store release. This work applies to the web membership flows only.
