@@ -11,23 +11,24 @@ class Element extends EventTarget {
 }
 function setup({ signedIn = false, missing = false, challenge = null } = {}) {
   const dialog = new Element(), form = new Element(), email = new Element();
-  const send = new Element(), cancel = new Element(), status = new Element();
+  const send = new Element(), cancel = new Element(), status = new Element(), google = new Element();
   let session = signedIn ? { access_token: 'synthetic-access' } : null;
   let sessionError = null, sendError = null, signOutError = null, callback;
-  const scheduled = [], requests = [];
+  const scheduled = [], requests = [], oauth = [];
   let unsubscribed = false;
   const client = { auth: {
     async getSession() { return { data: { session }, error: sessionError }; },
     async signInWithOtp(input) { requests.push(input); return { error: sendError }; },
+    async signInWithOAuth(input) { oauth.push(input); return { error: sendError }; },
     async signOut() { return { error: signOutError }; },
     onAuthStateChange(fn) { callback = fn; return { data: { subscription: {
       unsubscribe() { unsubscribed = true; },
     } } }; },
   } };
   const auth = createNativeHaloAuth({ client: missing ? null : client, dialog, form, email,
-    send, cancel, status, redirectTo: 'https://thehalomethod.co/my-halo/', challenge,
+    send, cancel, status, google, redirectTo: 'https://thehalomethod.co/my-halo/', challenge,
     schedule: (fn) => scheduled.push(fn) });
-  return { auth, client, dialog, form, email, send, cancel, status, requests,
+  return { auth, client, dialog, form, email, send, cancel, status, google, requests, oauth,
     async tick() { await Promise.resolve(); await Promise.resolve(); },
     event(event, nextSession) { session = nextSession; callback(event, session); },
     flush() { while (scheduled.length) scheduled.shift()(); },
@@ -42,6 +43,19 @@ test('existing session connects without dialog or OTP', async () => {
   const s = setup({ signedIn: true }); await s.auth.signIn();
   assert.equal(s.dialog.open, false); assert.equal(s.requests.length, 0);
   assert.equal(await s.auth.getAccessToken(), 'synthetic-access'); s.auth.dispose();
+});
+test('Google uses the same fixed return URL and leaves email available after a provider error', async () => {
+  const s = setup(); const promise = s.auth.signIn(); await s.tick();
+  s.failSend();
+  s.google.dispatchEvent(new Event('click'));
+  s.google.dispatchEvent(new Event('click'));
+  await s.tick();
+  assert.deepEqual(s.oauth, [{ provider:'google', options:{ redirectTo:'https://thehalomethod.co/my-halo/' } }]);
+  assert.equal(s.requests.length, 0);
+  assert.match(s.status.textContent, /use your email/);
+  assert.equal(s.google.disabled, false);
+  assert.equal(s.send.disabled, false);
+  s.auth.dispose(); await assert.rejects(promise);
 });
 test('explicit submission sends one link to the fixed return URL and clears on sign-in', async () => {
   const s = setup(); const promise = s.auth.signIn(); await s.tick();

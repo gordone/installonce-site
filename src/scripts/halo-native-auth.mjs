@@ -1,5 +1,5 @@
 /** Supabase session bridge. UI methods never assert an owner or log account data. */
-export function createNativeHaloAuth({ client, dialog, form, email, send, cancel, status, redirectTo, challenge = null,
+export function createNativeHaloAuth({ client, dialog, form, email, send, cancel, status, redirectTo, challenge = null, google = null,
   schedule = (callback) => setTimeout(callback, 0) }) {
   const listeners = new Set();
   let pending = null;
@@ -10,6 +10,7 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
     pending = null;
     challenge?.remove();
     email.value = ''; email.disabled = false; send.disabled = false; status.textContent = '';
+    if (google) google.disabled = false;
     if (dialog.open) dialog.close();
     if (accepted) current.resolve();
     else current.reject(new DOMException('Sign-in cancelled', 'AbortError'));
@@ -17,6 +18,22 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
   function onClose() { if (!dialog.open) finish(false); }
   function onCancel(event) { event.preventDefault(); finish(false); }
   function onCancelButton() { finish(false); }
+  async function onGoogle() {
+    const current = pending;
+    if (!current || current.sending) return;
+    current.sending = true;
+    google.disabled = true; send.disabled = true; email.disabled = true;
+    status.textContent = 'Opening Google sign-in…';
+    try {
+      const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+      if (error) throw new Error();
+    } catch {
+      if (pending !== current) return;
+      current.sending = false;
+      google.disabled = false; send.disabled = current.sent; email.disabled = current.sent;
+      status.textContent = 'Google sign-in could not start. Try again or use your email.';
+    }
+  }
   async function onSubmit(event) {
     event.preventDefault();
     const current = pending;
@@ -38,7 +55,8 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
       if (error) throw new Error();
       challenge?.remove();
       current.sent = true;
-      status.textContent = 'Check your inbox. Open the sign-in link in this browser, then return here. You can close this window while you wait.';
+      current.sending = false;
+      status.textContent = 'Check your inbox or spam folder. Open the link in this browser to verify your email, then return to this tab to pick up your card.';
     } catch {
       if (pending !== current) return;
       current.sending = false; send.disabled = false; email.disabled = false;
@@ -51,6 +69,7 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
   dialog.addEventListener('cancel', onCancel);
   dialog.addEventListener('close', onClose);
   cancel.addEventListener('click', onCancelButton);
+  google?.addEventListener('click', onGoogle);
   const subscription = client?.auth.onAuthStateChange((event, session) => {
     if (event === 'INITIAL_SESSION') return;
     if (!['SIGNED_IN', 'SIGNED_OUT', 'TOKEN_REFRESHED', 'USER_UPDATED'].includes(event)) return;
@@ -97,6 +116,7 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
       disposed = true; finish(false); listeners.clear(); subscription?.unsubscribe();
       form.removeEventListener('submit', onSubmit); dialog.removeEventListener('cancel', onCancel);
       dialog.removeEventListener('close', onClose); cancel.removeEventListener('click', onCancelButton);
+      google?.removeEventListener('click', onGoogle);
     },
   });
 }

@@ -15,6 +15,20 @@
 4. Put the **secret key** only in **HALO-prod Supabase Auth CAPTCHA settings**, choose Turnstile, and enable protection. Supabase must reject OTP requests with missing or invalid CAPTCHA tokens. A visible widget is not proof of enforcement. Smoke-test valid sign-in and rejected missing/expired tokens with a controlled test account. Never commit, log, or place the secret in a public build variable.
 5. If legitimate sign-in is blocked, coordinate an immediate rollback of the Supabase CAPTCHA setting with the website rollout. Removing the site key first while enforcement remains enabled breaks new sign-ins.
 
+## Member sign-in rollout
+
+- Set up the Google web OAuth client using the exact HALO-prod Supabase Auth callback,
+  then enable Google in Supabase with the client secret stored there only. Allow the
+  fixed site return URL `https://thehalomethod.co/my-halo/`. Only after the provider
+  works in a test account, set `PUBLIC_HALO_GOOGLE_SIGN_IN=true` in Render and rebuild.
+- Keep Supabase email confirmations enabled. Verify a fresh email receives the
+  passwordless link, lands in the right account, and can resume the card in the
+  original browser tab. Test an expired link and a rejected Turnstile attempt.
+- Guest card text is kept in session storage for up to a day in the same tab,
+  not attached to the OAuth URL or analytics. Plan completion is announced on
+  the site after the existing save succeeds. Closing the tab is not a
+  guaranteed background job or an email notification.
+
 ## Render response headers
 
 The production static service is `installonce`. Confirm whether it consumes `render.yaml` as a Blueprint; otherwise apply the corresponding rules in Render's **Headers** settings. Preserve the existing private/no-store and anti-framing rules for My HALO. Verify headers on the public root, My HALO, and `/admin/launch/` over HTTPS; do not enable subdomain HSTS or preload without auditing all affected hosts. HTTP headers complement, and never replace, Supabase staff authorization and row-level security.

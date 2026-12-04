@@ -7,6 +7,7 @@ import { brandHaloShell } from '../lib/halo-shell-brand.mjs';
 const config = intelligenceConfig(import.meta.env);
 const brandedBody = brandHaloShell(config.tiersEnabled ? freeBody : body);
 const turnstileSiteKey = config.configured ? import.meta.env.PUBLIC_HALO_TURNSTILE_SITE_KEY : '';
+const googleEnabled = config.configured && import.meta.env.PUBLIC_HALO_GOOGLE_SIGN_IN === 'true';
 const turnstile = turnstileSiteKey ? ' https://challenges.cloudflare.com' : '';
 const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'self'; font-src 'self'; frame-src ${turnstile.trim() || "'none'"}; `
   + `connect-src 'self' ${config.api || ''} ${config.project || ''} https://us.i.posthog.com; `
@@ -30,11 +31,36 @@ const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'se
   <title>My HALO — Your Blueprint and daily practice</title>
 </head>
 <body>
-  {!config.configured && <p class="halo-connection-notice">Account connection is being configured. You can explore the clearly labeled example; your earlier practice remains at <a href="/app/">My HALO practice</a>.</p>}
+  {!config.configured && <p class="halo-connection-notice">Account connection is being configured. Your earlier practice remains at <a href="/app/">My HALO practice</a>.</p>}
   <Fragment set:html={brandedBody} />
+  {config.tiersEnabled && <template id="halo-public-preview">
+    <section class="halo-public-preview" aria-labelledby="halo-preview-title">
+      <picture>
+        <source media="(max-width: 600px)" srcset="/halo-january-portrait.jpg" width="1080" height="1350" />
+        <img src="/halo-january-wide.jpg" width="2400" height="1254" alt="The HALO Method beside a January 2027 calendar. Happened Already. Live On. Start the year as who you've already decided to be." />
+      </picture>
+      <div class="halo-public-preview-body">
+        <div>
+          <h2 id="halo-preview-title">Try the HALO Method</h2>
+          <p>One identity. One small action in 60 seconds. Seven days to see what changes.</p>
+          <button type="button" class="primary halo-preview-cta" data-start-card>Create my 1·60·7</button>
+        </div>
+        <details class="halo-example-card">
+          <summary>See a sample index card</summary>
+          <dl>
+            <dt>Side One · Identity</dt>
+            <dd>I’m someone who writes a little every morning.</dd>
+            <dt>Side Two · One small action</dt>
+            <dd>Open my notebook and write one sentence.</dd>
+          </dl>
+        </details>
+      </div>
+    </section>
+  </template>}
   <dialog id="halo-signin-dialog" aria-labelledby="halo-signin-title" aria-describedby="halo-signin-privacy">
-    <h2 id="halo-signin-title">Connect your HALO account.</h2>
-    <p id="halo-signin-privacy">Use the same account as the HALO community. We’ll email you a sign-in link when you ask for it.</p>
+    <h2 id="halo-signin-title">Sign in to HALO</h2>
+    <p id="halo-signin-privacy">Use your existing HALO email. We’ll send a secure link that verifies your email and signs you in.</p>
+    {googleEnabled && <button id="halo-signin-google" type="button">Continue with Google</button>}
     <form id="halo-signin-form" method="dialog">
       <label for="halo-signin-email">Email address</label>
       <input id="halo-signin-email" type="email" autocomplete="email" maxlength="254" required />
@@ -59,6 +85,7 @@ const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'se
       email: document.getElementById('halo-signin-email'),
       send: document.getElementById('halo-signin-send'),
       cancel: document.getElementById('halo-signin-cancel'),
+      google: document.getElementById('halo-signin-google'),
       status: document.getElementById('halo-signin-status'),
       challenge: widget ? createHaloTurnstile(widget, widget.dataset.siteKey) : null,
       redirectTo: new URL('/my-halo/', location.origin).href,
