@@ -23,6 +23,7 @@ const canonical = new URL(Astro.url.pathname, 'https://thehalomethod.co');
   <header class="bar">
     <a href="/" aria-label="HALO home"><HaloLogo /></a>
     <nav aria-label="Main">
+      <a href="/search/" aria-current={Astro.url.pathname === '/search/' ? 'page' : undefined}>Search</a>
       <a href="/method/#blueprints">Blueprints</a>
       <a href="/1607/">1·60·7</a>
       <a href="/build/">Build</a>
