@@ -22,35 +22,12 @@
   height: auto;
 }
 .halo-public-preview-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1.25rem;
-  align-items: start;
   padding: 1.25rem 0;
 }
 .halo-public-preview h2 { margin-block: 0 0.5rem; }
-.halo-public-preview .halo-preview-cta {
-  display: inline-block;
-  padding: 0.65rem 1rem;
-  border-radius: 6px;
-  background: #e7efdd;
-  color: #121810;
-  font-weight: 700;
-}
-.halo-example-card {
-  background: #fbfaf6;
-  color: #242722;
-  border-radius: 6px;
-  padding: 0.75rem 1rem;
-}
-.halo-example-card summary { cursor: pointer; font-weight: 700; }
-.halo-example-card dt { font-weight: 700; }
-.halo-example-card dd { margin: 0 0 0.65rem; }
+.halo-public-preview p { margin: 0; }
 #practice-identity { scroll-margin-top: 6rem; }
 #halo-signin-google { margin-block-end: 1rem; }
-@media (max-width: 600px) {
-  .halo-public-preview-body { grid-template-columns: minmax(0, 1fr); }
-}
 
 .native-halo-wordmark,
 .practice-module .test-brand > span:first-child::before {

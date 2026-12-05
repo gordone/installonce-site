@@ -12,6 +12,7 @@ class Element extends EventTarget {
 function setup({ signedIn = false, missing = false, challenge = null, memberPolicies = false } = {}) {
   const dialog = new Element(), form = new Element(), email = new Element();
   const send = new Element(), cancel = new Element(), status = new Element(), google = new Element();
+  const title = new Element(), explanation = new Element();
   const agreement = memberPolicies ? { checked: true, disabled: false } : null;
   let session = signedIn ? { access_token: 'synthetic-access' } : null;
   let sessionError = null, sendError = null, signOutError = null, callback;
@@ -27,9 +28,9 @@ function setup({ signedIn = false, missing = false, challenge = null, memberPoli
     } } }; },
   } };
   const auth = createNativeHaloAuth({ client: missing ? null : client, dialog, form, email,
-    send, cancel, status, google, redirectTo: 'https://thehalomethod.co/my-halo/', challenge, agreement,
+    send, cancel, status, google, title, explanation, redirectTo: 'https://thehalomethod.co/my-halo/', challenge, agreement,
     schedule: (fn) => scheduled.push(fn) });
-  return { auth, client, dialog, form, email, send, cancel, status, google, requests, oauth, agreement,
+  return { auth, client, dialog, form, email, send, cancel, status, google, requests, oauth, agreement, title, explanation,
     async tick() { await Promise.resolve(); await Promise.resolve(); },
     event(event, nextSession) { session = nextSession; callback(event, session); },
     flush() { while (scheduled.length) scheduled.shift()(); },
@@ -76,6 +77,23 @@ test('existing session connects without dialog or OTP', async () => {
   const s = setup({ signedIn: true }); await s.auth.signIn();
   assert.equal(s.dialog.open, false); assert.equal(s.requests.length, 0);
   assert.equal(await s.auth.getAccessToken(), 'synthetic-access'); s.auth.dispose();
+});
+test('plan registration explains verification and waits for sign-in before resolving', async () => {
+  const s = setup(); let resolved = false;
+  const pending = s.auth.signIn({ forPlan:true }).then(() => { resolved = true; });
+  await s.tick();
+  assert.equal(s.title.textContent, 'Create your account or sign in');
+  assert.match(s.explanation.textContent, /Once verified/);
+  s.email.value = 'synthetic@example.test';
+  s.form.dispatchEvent(new Event('submit'));
+  await s.tick();
+  assert.equal(s.requests.length, 1);
+  assert.match(s.status.textContent, /return to this tab/);
+  assert.equal(resolved, false);
+  s.event('SIGNED_IN', { access_token:'verified-access' }); s.flush();
+  await pending;
+  assert.equal(resolved, true);
+  s.auth.dispose();
 });
 test('Google cannot bypass the member agreement flow', async () => {
   const s = setup({ memberPolicies:true }); const promise = s.auth.signIn(); await s.tick();
