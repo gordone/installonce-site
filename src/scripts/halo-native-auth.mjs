@@ -1,7 +1,7 @@
 import { memberOtpOptions } from '../lib/halo-member-policies.mjs';
 
 /** Supabase session bridge. UI methods never assert an owner or log account data. */
-export function createNativeHaloAuth({ client, dialog, form, email, send, cancel, status, redirectTo, challenge = null, agreement = null, google = null,
+export function createNativeHaloAuth({ client, dialog, form, email, send, cancel, status, redirectTo, challenge = null, agreement = null, google = null, title = null, explanation = null,
   schedule = (callback) => setTimeout(callback, 0) }) {
   const listeners = new Set();
   let pending = null;
@@ -63,7 +63,9 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
       challenge?.remove();
       current.sent = true;
       current.sending = false;
-      status.textContent = 'Check your inbox or spam folder. Open the link in this browser to verify your email, then return to this tab to pick up your card.';
+      status.textContent = current.forPlan
+        ? 'Check your inbox or spam folder. Open the link in this browser to verify your email, then return to this tab. We’ll build your plan here.'
+        : 'Check your inbox or spam folder. Open the link in this browser to verify your email, then return to this tab to pick up your card.';
     } catch {
       if (pending !== current) return;
       current.sending = false; send.disabled = false; email.disabled = false;
@@ -92,7 +94,7 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
   return Object.freeze({
     available: !!client,
     autoConnect: true,
-    async signIn() {
+    async signIn({ forPlan = false } = {}) {
       if (!client || disposed) throw new Error('Account sign-in unavailable');
       const { data, error } = await client.auth.getSession();
       if (error) throw new Error('Account session unavailable');
@@ -100,10 +102,14 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
       if (pending) return pending.promise;
       let resolve, reject;
       const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
-      pending = { promise, resolve, reject, sending: false, sent: false };
+      pending = { promise, resolve, reject, sending: false, sent: false, forPlan };
       email.value = ''; email.disabled = false; send.disabled = false;
       resetAgreement();
-      status.textContent = agreement ? '' : 'Use your HALO account email. New accounts follow the existing HALO sign-up settings.';
+      if (title) title.textContent = forPlan ? 'Create your account or sign in' : 'Sign in to HALO';
+      if (explanation) explanation.textContent = forPlan
+        ? 'Enter your email. Once verified, HALO will build your plan in the background and save it in My HALO.'
+        : 'We’ll email you a secure link that verifies your address and signs you in.';
+      status.textContent = '';
       dialog.showModal(); email.focus();
       void challenge?.mount();
       return promise;
