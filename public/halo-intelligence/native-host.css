@@ -9,6 +9,17 @@
 .halo-legal-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem 1.5rem; padding: 1.2rem; }
 .halo-legal-links a { text-decoration: underline; text-underline-offset: .18em; }
 #halo-signin-dialog .halo-member-agreement { margin: .85rem 0; --halo-policy-link: #b9c5ff; }
+#halo-signin-dialog .dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .75rem 1rem;
+  margin-block-start: 1rem;
+}
+#halo-signin-dialog .dialog-actions > button {
+  max-inline-size: 100%;
+  white-space: normal;
+}
 
 .halo-public-preview {
   overflow: hidden;
