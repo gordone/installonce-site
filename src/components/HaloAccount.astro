@@ -1,12 +1,16 @@
 ---
+import HaloMemberAgreement from './HaloMemberAgreement.astro';
+const { existingOnly = false } = Astro.props;
 const configured = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.env.PUBLIC_SUPABASE_ANON_KEY);
 const turnstileSiteKey = import.meta.env.PUBLIC_HALO_TURNSTILE_SITE_KEY;
+const policies = import.meta.env.PUBLIC_HALO_MEMBER_POLICIES_ENABLED === '1';
 ---
-<div class="account" data-halo-account>
+<div class="account" data-halo-account data-existing-only={existingOnly ? '1' : '0'}>
   {configured ? (
     <>
       <form data-email-form method="post">
         <label>Email <input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
+        {policies && !existingOnly && <HaloMemberAgreement id="halo-account-member-agreement" />}
         {turnstileSiteKey && <div data-account-turnstile data-site-key={turnstileSiteKey}></div>}
         <button type="submit">Send sign-in code</button>
       </form>
@@ -22,6 +26,8 @@ const turnstileSiteKey = import.meta.env.PUBLIC_HALO_TURNSTILE_SITE_KEY;
     </>
   ) : <p>Account sign-in is currently unavailable.</p>}
   <p role="status" data-account-status></p>
+  {policies && !existingOnly &&
+    <p><a href="/terms/">Terms of Service</a> · <a href="/privacy/">Privacy &amp; choices</a></p>}
 </div>
 <style>
   .account{font: .9rem/1.5 system-ui,sans-serif;color:#202724}
@@ -35,6 +41,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_HALO_TURNSTILE_SITE_KEY;
 <script>
   import { supabase } from '../scripts/halo-account';
   import { createHaloTurnstile } from '../scripts/halo-turnstile.mjs';
+  import { memberOtpOptions } from '../lib/halo-member-policies.mjs';
   const root = document.querySelector<HTMLElement>('[data-halo-account]');
   if (root && supabase) {
     const client = supabase;
@@ -43,11 +50,9 @@ const turnstileSiteKey = import.meta.env.PUBLIC_HALO_TURNSTILE_SITE_KEY;
     const sessionPanel = root.querySelector<HTMLElement>('[data-account-session]')!;
     const status = root.querySelector<HTMLElement>('[data-account-status]')!;
     const widget = emailForm.querySelector<HTMLElement>('[data-account-turnstile]');
+    const agreement = emailForm.querySelector<HTMLInputElement>('[data-halo-member-agreement]');
     const challenge = widget ? createHaloTurnstile(widget, widget.dataset.siteKey) : null;
     emailForm.addEventListener('focusin', () => { void challenge?.mount(); });
-    const capture = (event: string) => (window as Window & {
-      posthog?: { capture: (event: string) => void };
-    }).posthog?.capture(event);
     let email = '';
     client.auth.onAuthStateChange((_event, session) => {
       emailForm.hidden = Boolean(session) || !codeForm.hidden;
@@ -55,6 +60,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_HALO_TURNSTILE_SITE_KEY;
       root.querySelector('[data-account-email]')!.textContent = session?.user.email ?? '';
       if (session) {
         challenge?.remove();
+        if (agreement) agreement.checked = false;
         codeForm.hidden = true;
         status.textContent = '';
       }
@@ -77,11 +83,11 @@ const turnstileSiteKey = import.meta.env.PUBLIC_HALO_TURNSTILE_SITE_KEY;
         }
         const { error } = await client.auth.signInWithOtp({
           email, options: { emailRedirectTo: location.origin + location.pathname,
+            ...(root.dataset.existingOnly === '1' ? { shouldCreateUser: false } : memberOtpOptions(agreement)),
             ...(captchaToken ? { captchaToken } : {}) },
         }).finally(() => { challenge?.remove(); });
         if (error) void challenge?.mount();
         if (error) return 'Could not send a code. Check your email address and try again.';
-        capture('auth_sign_in_code_requested');
         emailForm.hidden = true;
         codeForm.hidden = false;
         codeForm.querySelector('input')?.focus();
@@ -94,12 +100,12 @@ const turnstileSiteKey = import.meta.env.PUBLIC_HALO_TURNSTILE_SITE_KEY;
       void submit(codeForm, async () => {
         const { error } = await client.auth.verifyOtp({ email, token, type: 'email' });
         if (error) return 'This code is invalid or expired.';
-        capture('auth_signed_in');
         return '';
       });
     });
     root.querySelector('[data-change-email]')?.addEventListener('click', () => {
       codeForm.reset();
+      if (agreement) agreement.checked = false;
       codeForm.hidden = true;
       emailForm.hidden = false;
       status.textContent = '';
