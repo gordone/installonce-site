@@ -4,10 +4,12 @@ import freeBody from '../generated/halo-intelligence-free-body.html?raw';
 import manifest from '../generated/halo-intelligence-manifest.json';
 import { intelligenceConfig } from '../lib/halo-intelligence-config.mjs';
 import { brandHaloShell } from '../lib/halo-shell-brand.mjs';
+import HaloMemberAgreement from './HaloMemberAgreement.astro';
 const config = intelligenceConfig(import.meta.env);
 const brandedBody = brandHaloShell(config.tiersEnabled ? freeBody : body);
 const turnstileSiteKey = config.configured ? import.meta.env.PUBLIC_HALO_TURNSTILE_SITE_KEY : '';
-const googleEnabled = config.configured && import.meta.env.PUBLIC_HALO_GOOGLE_SIGN_IN === 'true';
+const memberPoliciesEnabled = import.meta.env.PUBLIC_HALO_MEMBER_POLICIES_ENABLED === '1';
+const googleEnabled = config.configured && !memberPoliciesEnabled && import.meta.env.PUBLIC_HALO_GOOGLE_SIGN_IN === 'true';
 const turnstile = turnstileSiteKey ? ' https://challenges.cloudflare.com' : '';
 const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'self'; font-src 'self'; frame-src ${turnstile.trim() || "'none'"}; `
   + `connect-src 'self' ${config.api || ''} ${config.project || ''} https://us.i.posthog.com; `
@@ -57,6 +59,8 @@ const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'se
       </div>
     </section>
   </template>}
+  {memberPoliciesEnabled &&
+    <nav class="halo-legal-links" aria-label="Member policies"><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy &amp; choices</a></nav>}
   <dialog id="halo-signin-dialog" aria-labelledby="halo-signin-title" aria-describedby="halo-signin-privacy">
     <h2 id="halo-signin-title">Sign in to HALO</h2>
     <p id="halo-signin-privacy">Use your existing HALO email. We’ll send a secure link that verifies your email and signs you in.</p>
@@ -64,6 +68,8 @@ const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'se
     <form id="halo-signin-form" method="dialog">
       <label for="halo-signin-email">Email address</label>
       <input id="halo-signin-email" type="email" autocomplete="email" maxlength="254" required />
+      {import.meta.env.PUBLIC_HALO_MEMBER_POLICIES_ENABLED === '1' &&
+        <HaloMemberAgreement id="halo-signin-member-agreement" />}
       {turnstileSiteKey && <div id="halo-signin-turnstile" data-site-key={turnstileSiteKey}></div>}
       <p id="halo-signin-status" role="status" aria-live="polite"></p>
       <div class="dialog-actions"><button id="halo-signin-cancel" type="button" class="text-button">Back to HALO</button><button id="halo-signin-send" type="submit" class="button primary">Email me a sign-in link</button></div>
@@ -87,6 +93,7 @@ const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'se
       cancel: document.getElementById('halo-signin-cancel'),
       google: document.getElementById('halo-signin-google'),
       status: document.getElementById('halo-signin-status'),
+      agreement: document.getElementById('halo-signin-member-agreement'),
       challenge: widget ? createHaloTurnstile(widget, widget.dataset.siteKey) : null,
       redirectTo: new URL('/my-halo/', location.origin).href,
     });

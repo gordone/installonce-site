@@ -1,14 +1,20 @@
+import { memberOtpOptions } from '../lib/halo-member-policies.mjs';
+
 /** Supabase session bridge. UI methods never assert an owner or log account data. */
-export function createNativeHaloAuth({ client, dialog, form, email, send, cancel, status, redirectTo, challenge = null, google = null,
+export function createNativeHaloAuth({ client, dialog, form, email, send, cancel, status, redirectTo, challenge = null, agreement = null, google = null,
   schedule = (callback) => setTimeout(callback, 0) }) {
   const listeners = new Set();
   let pending = null;
   let disposed = false;
+  function resetAgreement() {
+    if (agreement) { agreement.checked = false; agreement.disabled = false; }
+  }
   function finish(accepted) {
     const current = pending;
     if (!current) return;
     pending = null;
     challenge?.remove();
+    resetAgreement();
     email.value = ''; email.disabled = false; send.disabled = false; status.textContent = '';
     if (google) google.disabled = false;
     if (dialog.open) dialog.close();
@@ -20,7 +26,7 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
   function onCancelButton() { finish(false); }
   async function onGoogle() {
     const current = pending;
-    if (!current || current.sending) return;
+    if (agreement || !current || current.sending) return;
     current.sending = true;
     google.disabled = true; send.disabled = true; email.disabled = true;
     status.textContent = 'Opening Google sign-in…';
@@ -47,10 +53,11 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
       return;
     }
     current.sending = true; send.disabled = true; email.disabled = true;
+    if (agreement) agreement.disabled = true;
     status.textContent = 'Sending your sign-in link…';
     try {
       const { error } = await client.auth.signInWithOtp({ email: address,
-        options: { emailRedirectTo: redirectTo, ...(captchaToken ? { captchaToken } : {}) } });
+        options: { emailRedirectTo: redirectTo, ...memberOtpOptions(agreement), ...(captchaToken ? { captchaToken } : {}) } });
       if (pending !== current) return;
       if (error) throw new Error();
       challenge?.remove();
@@ -60,6 +67,7 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
     } catch {
       if (pending !== current) return;
       current.sending = false; send.disabled = false; email.disabled = false;
+      if (agreement) agreement.disabled = false;
       challenge?.remove();
       void challenge?.mount();
       status.textContent = 'We could not send the sign-in link. Please try again.';
@@ -94,7 +102,8 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
       const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
       pending = { promise, resolve, reject, sending: false, sent: false };
       email.value = ''; email.disabled = false; send.disabled = false;
-      status.textContent = 'Use your HALO account email. New accounts follow the existing HALO sign-up settings.';
+      resetAgreement();
+      status.textContent = agreement ? '' : 'Use your HALO account email. New accounts follow the existing HALO sign-up settings.';
       dialog.showModal(); email.focus();
       void challenge?.mount();
       return promise;

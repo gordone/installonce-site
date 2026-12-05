@@ -9,9 +9,10 @@ class Element extends EventTarget {
   close() { this.open = false; this.dispatchEvent(new Event('close')); }
   focus() {}
 }
-function setup({ signedIn = false, missing = false, challenge = null } = {}) {
+function setup({ signedIn = false, missing = false, challenge = null, memberPolicies = false } = {}) {
   const dialog = new Element(), form = new Element(), email = new Element();
   const send = new Element(), cancel = new Element(), status = new Element(), google = new Element();
+  const agreement = memberPolicies ? { checked: true, disabled: false } : null;
   let session = signedIn ? { access_token: 'synthetic-access' } : null;
   let sessionError = null, sendError = null, signOutError = null, callback;
   const scheduled = [], requests = [], oauth = [];
@@ -26,9 +27,9 @@ function setup({ signedIn = false, missing = false, challenge = null } = {}) {
     } } }; },
   } };
   const auth = createNativeHaloAuth({ client: missing ? null : client, dialog, form, email,
-    send, cancel, status, google, redirectTo: 'https://thehalomethod.co/my-halo/', challenge,
+    send, cancel, status, google, redirectTo: 'https://thehalomethod.co/my-halo/', challenge, agreement,
     schedule: (fn) => scheduled.push(fn) });
-  return { auth, client, dialog, form, email, send, cancel, status, google, requests, oauth,
+  return { auth, client, dialog, form, email, send, cancel, status, google, requests, oauth, agreement,
     async tick() { await Promise.resolve(); await Promise.resolve(); },
     event(event, nextSession) { session = nextSession; callback(event, session); },
     flush() { while (scheduled.length) scheduled.shift()(); },
@@ -39,10 +40,49 @@ function setup({ signedIn = false, missing = false, challenge = null } = {}) {
   };
 }
 
+test('returning sign-in does not submit assent or create an account', async () => {
+  const s = setup({ memberPolicies: true });
+  const pending = s.auth.signIn();
+  await s.tick();
+  assert.equal(s.agreement.checked, false);
+  s.email.value = 'returning@example.test';
+  s.form.dispatchEvent(new Event('submit'));
+  await s.tick();
+  assert.deepEqual(s.requests[0].options, {
+    emailRedirectTo: 'https://thehalomethod.co/my-halo/', shouldCreateUser: false,
+  });
+  s.auth.dispose();
+  await assert.rejects(pending);
+});
+
+test('affirmative signup sends the policy versions and no optional consent', async () => {
+  const s = setup({ memberPolicies: true });
+  const pending = s.auth.signIn();
+  await s.tick();
+  s.email.value = 'new@example.test';
+  s.agreement.checked = true;
+  s.form.dispatchEvent(new Event('submit'));
+  await s.tick();
+  assert.deepEqual(s.requests[0].options, {
+    emailRedirectTo: 'https://thehalomethod.co/my-halo/', shouldCreateUser: true,
+    data: { halo_member_agreement: { accepted: true, terms: '2026-12-03.1', privacy: '2026-12-03.1' } },
+  });
+  s.auth.dispose();
+  assert.equal(s.agreement.checked, false);
+  await assert.rejects(pending);
+});
+
 test('existing session connects without dialog or OTP', async () => {
   const s = setup({ signedIn: true }); await s.auth.signIn();
   assert.equal(s.dialog.open, false); assert.equal(s.requests.length, 0);
   assert.equal(await s.auth.getAccessToken(), 'synthetic-access'); s.auth.dispose();
+});
+test('Google cannot bypass the member agreement flow', async () => {
+  const s = setup({ memberPolicies:true }); const promise = s.auth.signIn(); await s.tick();
+  s.google.dispatchEvent(new Event('click')); await s.tick();
+  assert.equal(s.oauth.length, 0);
+  assert.equal(s.send.disabled, false);
+  s.auth.dispose(); await assert.rejects(promise);
 });
 test('Google uses the same fixed return URL and leaves email available after a provider error', async () => {
   const s = setup(); const promise = s.auth.signIn(); await s.tick();

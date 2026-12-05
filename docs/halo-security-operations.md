@@ -21,6 +21,9 @@
   then enable Google in Supabase with the client secret stored there only. Allow the
   fixed site return URL `https://thehalomethod.co/my-halo/`. Only after the provider
   works in a test account, set `PUBLIC_HALO_GOOGLE_SIGN_IN=true` in Render and rebuild.
+  Do not enable Google in the production Auth project until Google sign-ups can
+  record the approved member agreement. The button is hidden while the current
+  email-only member agreement flow is enabled.
 - Keep Supabase email confirmations enabled. Verify a fresh email receives the
   passwordless link, lands in the right account, and can resume the card in the
   original browser tab. Test an expired link and a rejected Turnstile attempt.
