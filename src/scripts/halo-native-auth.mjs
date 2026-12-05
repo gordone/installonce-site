@@ -64,7 +64,7 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
       current.sent = true;
       current.sending = false;
       status.textContent = current.forPlan
-        ? 'Check your inbox or spam folder. Open the link in this browser to verify your email, then return to this tab. We’ll build your plan here.'
+        ? 'Check your inbox or spam folder. Open the link in this browser to sign in and start your own 1\u00b760\u00b77.'
         : 'Check your inbox or spam folder. Open the link in this browser to verify your email, then return to this tab to pick up your card.';
     } catch {
       if (pending !== current) return;
@@ -107,7 +107,7 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
       resetAgreement();
       if (title) title.textContent = forPlan ? 'Create your account or sign in' : 'Sign in to HALO';
       if (explanation) explanation.textContent = forPlan
-        ? 'Enter your email. Once verified, HALO will build your plan in the background and save it in My HALO.'
+        ? 'Enter your email to get a secure sign-in link. Once verified, you can write your own card and build a plan.'
         : 'We’ll email you a secure link that verifies your address and signs you in.';
       status.textContent = '';
       dialog.showModal(); email.focus();
