@@ -29,7 +29,7 @@ test('Free template is hashed and preserves native auth without scripts or priva
   assert.equal(hash(body),manifest.free_body_template_sha256);
   for(const id of ['main','connect','sign-out','editor','edit-form'])assert.ok(body.includes('id="'+id+'"'));
   assert.ok(!/<script|<iframe|onerror=/i.test(body));
-  assert.ok(body.includes('/settings/') && body.includes('/app/'));
+  assert.ok(body.includes('/settings/') && !body.includes('/app/'));
 });
 
 test('root migration preserves landing page, aliases and the sign-in return route',()=>{

@@ -34,7 +34,7 @@ body=body.replace('href="/review"','href="/my-halo/"')
 writeFileSync('src/generated/halo-intelligence-body.html',body);
 const freeBody=readFileSync(join(directory,'free.html'),'utf8').replace(/\r\n/g,'\n').match(/<body>([\s\S]*)<\/body>/i)?.[1];
 if (!freeBody || !freeBody.includes('id="main"') || /<script|<iframe|onerror=/i.test(freeBody)) throw new Error('Unrecognized Free source template');
-writeFileSync('src/generated/halo-intelligence-free-body.html',freeBody.replace('</footer>','<a href="/settings/">Settings &amp; analytics consent</a> <a href="/app/">Earlier practice</a></footer>'));
+writeFileSync('src/generated/halo-intelligence-free-body.html',freeBody.replace('</footer>','<a href="/settings/" target="_blank" rel="noopener noreferrer">Privacy settings (opens in a new tab)</a></footer>'));
 writeFileSync('src/generated/halo-intelligence-manifest.json',JSON.stringify({
   repository:'gordone/halo-intelligence-mvp',commit,publicPath:'/halo-intelligence/'+commit,
   files,body_template_sha256:digest(body),free_body_template_sha256:digest(readFileSync('src/generated/halo-intelligence-free-body.html')),

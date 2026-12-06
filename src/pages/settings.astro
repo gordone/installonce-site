@@ -1,12 +1,18 @@
 ---
-import BlueprintLayout from '../components/BlueprintLayout.astro';
+import HaloUtilityLayout from '../components/HaloUtilityLayout.astro';
 import { aiProviders } from '../scripts/halo-ai-settings';
 ---
-<BlueprintLayout title="AI Settings" description="Choose which AI assistant you use to refine your HALO Blueprints." noindex={true}>
+<HaloUtilityLayout title="Privacy settings" description="Manage optional HALO usage analytics and local preferences.">
   <section class="reading">
-    <p class="label">Settings</p>
-    <h1>AI Settings</h1>
-    <p>Choose the assistant you want to use and paste the details you want HALO to include in future refinement prompts. These settings are saved in this browser.</p>
+    <h1>Privacy settings</h1>
+    <h2>Optional usage analytics</h2>
+    <p>Share which HALO features you use to help improve the site. This does not include your email, card wording, plans, or evidence. Your choice applies to this browser and does not affect practice reminders.</p>
+    <label class="analytics-choice"><input type="checkbox" data-halo-analytics disabled /> Share optional usage analytics</label>
+    <p data-analytics-status role="status"></p>
+    <p><a href="/privacy/">Privacy Notice</a></p>
+    <details id="refinement">
+    <summary>AI refinement settings</summary>
+    <p>Choose an assistant for the Blueprint builder. These preferences stay in this browser.</p>
     <form data-ai-settings hidden>
       <label>AI assistant
         <select name="provider">
@@ -24,15 +30,41 @@ import { aiProviders } from '../scripts/halo-ai-settings';
       </div>
     </form>
     <p data-settings-status role="status"></p>
+    </details>
   </section>
-</BlueprintLayout>
+</HaloUtilityLayout>
 <style>
   form,label{display:grid;gap:.55rem}
   form{gap:1rem}
   textarea{width:100%}
+  .analytics-choice{display:flex;align-items:center;min-height:44px}
+  details{margin-top:1.5rem;border-top:1px solid var(--utility-line);padding-top:1rem}
+  summary{cursor:pointer}
 </style>
 <script>
   import { aiProviders, aiSettingsKey, readAiSettings, type AiProvider } from '../scripts/halo-ai-settings';
+  const analytics = document.querySelector<HTMLInputElement>('[data-halo-analytics]')!;
+  const analyticsStatus = document.querySelector<HTMLElement>('[data-analytics-status]')!;
+  const optIn = 'halo.analytics.opt-in';
+  const privacyBlocked = navigator.doNotTrack === '1' || (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl;
+  try {
+    analytics.checked = !privacyBlocked && localStorage.getItem(optIn) === 'yes';
+    analytics.disabled = Boolean(privacyBlocked);
+    if (privacyBlocked) analyticsStatus.textContent = 'Your browser privacy signal keeps usage analytics off.';
+  } catch { analyticsStatus.textContent = 'This browser does not allow saving a choice. Analytics stays off.'; }
+  analytics.addEventListener('change', () => {
+    try {
+      if (analytics.checked) localStorage.setItem(optIn, 'yes');
+      else {
+        localStorage.removeItem(optIn);
+        localStorage.removeItem('halo.analytics.visitor');
+      }
+      analyticsStatus.textContent = analytics.checked ? 'Usage analytics is on in this browser.' : 'Usage analytics is off in this browser.';
+    } catch {
+      analytics.checked = false;
+      analyticsStatus.textContent = 'Your browser could not save this change.';
+    }
+  });
   const form = document.querySelector<HTMLFormElement>('[data-ai-settings]')!;
   const provider = form.elements.namedItem('provider') as HTMLSelectElement;
   const context = form.elements.namedItem('context') as HTMLTextAreaElement;

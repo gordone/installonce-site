@@ -1,0 +1,45 @@
+---
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,follow" />
+  <meta name="description" content={description} />
+  <link rel="icon" href="/favicon.svg" />
+  <title>{title} | The HALO Method</title>
+</head>
+<body>
+  <header class="utility-header">
+    <nav aria-label="HALO">
+      <a class="utility-brand" href="/" aria-label="My HALO home"><img src="/halo-wordmark.png" width="94" height="28" alt="" /></a>
+      <a href="/search/" aria-current={Astro.url.pathname === '/search/' ? 'page' : undefined}>Search</a>
+      <a href="/settings/" aria-current={Astro.url.pathname === '/settings/' ? 'page' : undefined}>Privacy settings</a>
+    </nav>
+  </header>
+  <main class="utility-main"><slot /></main>
+</body>
+</html>
+<style is:global>
+  :root { color-scheme: dark; --utility-text: #f2f2f5; --utility-muted: #a3a3ad; --utility-line: #2c2c33; --utility-link: #a5aeff; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #0b0b0d; color: var(--utility-text); font: 1rem/1.55 Inter, system-ui, sans-serif; }
+  .utility-header { background: #101012; border-bottom: 1px solid var(--utility-line); }
+  .utility-header nav, .utility-main { width: min(46rem, calc(100% - 2rem)); margin-inline: auto; }
+  .utility-header nav { min-height: 4rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+  .utility-brand { margin-inline-end: auto; }
+  .utility-brand img { display: block; width: 94px; height: auto; }
+  .utility-main { padding-block: 2.5rem 3.5rem; }
+  h1 { font-size: 2.5rem; line-height: 1.15; margin: 0 0 1.1rem; }
+  a { color: var(--utility-link); text-underline-offset: .18em; }
+  [aria-current="page"] { color: var(--utility-text); }
+  :focus-visible { outline: 2px solid var(--utility-link); outline-offset: 3px; }
+  input, textarea, select, button { font: inherit; }
+  input:not([type="checkbox"]), textarea, select { background: #19191f; color: inherit; border: 1px solid #666878; border-radius: 8px; padding: .65rem .85rem; }
+  input[type="checkbox"] { accent-color: #6875d8; }
+  button { background: #4f59b8; color: #fff; border: 1px solid transparent; border-radius: 8px; min-height: 44px; padding: .55rem .8rem; cursor: pointer; }
+  [hidden] { display: none !important; }
+  @media(max-width: 32rem) { h1 { font-size: 2rem; } .utility-main { padding-top: 1.5rem; } }
+</style>

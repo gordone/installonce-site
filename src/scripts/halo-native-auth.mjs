@@ -80,15 +80,17 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
   dialog.addEventListener('close', onClose);
   cancel.addEventListener('click', onCancelButton);
   google?.addEventListener('click', onGoogle);
+  let eventRevision = 0;
   const subscription = client?.auth.onAuthStateChange((event, session) => {
     if (event === 'INITIAL_SESSION') return;
     if (!['SIGNED_IN', 'SIGNED_OUT', 'TOKEN_REFRESHED', 'USER_UPDATED'].includes(event)) return;
     // Supabase's callback stays synchronous; session reads happen after its lock releases.
+    const revision = ++eventRevision;
     schedule(() => {
-      if (disposed) return;
+      if (disposed || revision !== eventRevision) return;
       const signedIn = !!session?.access_token;
       if (signedIn) finish(true);
-      for (const listener of listeners) listener(signedIn);
+      if (signedIn || event === 'SIGNED_OUT') for (const listener of listeners) listener(signedIn);
     });
   })?.data?.subscription;
   return Object.freeze({
@@ -119,6 +121,11 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
       const { data, error } = await client.auth.getSession();
       if (error) throw new Error('Account session unavailable');
       return data.session?.access_token || null;
+    },
+    async getAccountEmail(verifiedToken) {
+      if (!client || disposed || !verifiedToken) return null;
+      const { data, error } = await client.auth.getSession();
+      return !error && data.session?.access_token === verifiedToken ? data.session.user?.email || null : null;
     },
     async signOut() {
       if (!client || disposed) return;
