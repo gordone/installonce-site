@@ -78,6 +78,23 @@ test('existing session connects without dialog or OTP', async () => {
   assert.equal(s.dialog.open, false); assert.equal(s.requests.length, 0);
   assert.equal(await s.auth.getAccessToken(), 'synthetic-access'); s.auth.dispose();
 });
+test('account email is read only for the token verified by My HALO', async () => {
+  const s = setup();
+  s.event('SIGNED_IN', { access_token: 'new-token', user: { email: 'member@example.test' } });
+  assert.equal(await s.auth.getAccountEmail('previous-token'), null);
+  assert.equal(await s.auth.getAccountEmail('new-token'), 'member@example.test');
+  s.auth.dispose();
+});
+test('a stale sign-out event cannot override a newer valid session', () => {
+  const s = setup({ signedIn:true });
+  const events = [];
+  s.auth.subscribe((value) => events.push(value));
+  s.event('SIGNED_OUT', null);
+  s.event('TOKEN_REFRESHED', { access_token:'fresh-token' });
+  s.flush();
+  assert.deepEqual(events, [true]);
+  s.auth.dispose();
+});
 test('plan registration explains verification and waits for sign-in before resolving', async () => {
   const s = setup(); let resolved = false;
   const pending = s.auth.signIn({ forPlan:true }).then(() => { resolved = true; });
