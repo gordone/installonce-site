@@ -1,13 +1,16 @@
 ---
+import { memberPolicyEffectiveDate } from '../lib/halo-member-policies.mjs';
 const { title, version, summary, page } = Astro.props;
-const published = import.meta.env.PUBLIC_HALO_MEMBER_POLICIES_ENABLED === '1';
+const effectiveDate = memberPolicyEffectiveDate(import.meta.env);
+const effectiveLabel = effectiveDate && new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' })
+  .format(new Date(effectiveDate + 'T00:00:00Z'));
 ---
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  {!published && <meta name="robots" content="noindex,nofollow" />}
+  {!effectiveDate && <meta name="robots" content="noindex,nofollow" />}
   <meta name="description" content={summary} />
   <link rel="icon" href="/favicon.svg" />
   <title>{title} | The HALO Method</title>
@@ -17,10 +20,10 @@ const published = import.meta.env.PUBLIC_HALO_MEMBER_POLICIES_ENABLED === '1';
     <nav aria-label="HALO"><a href="/">My HALO</a><a href="/terms/" aria-current={page === 'terms' ? 'page' : undefined}>Terms</a><a href="/privacy/" aria-current={page === 'privacy' ? 'page' : undefined}>Privacy &amp; choices</a></nav>
   </header>
   <main>
-    <p class="version">Version {version}</p>
+    <p class="version">Version {version}{effectiveDate && <> &middot; Effective <time datetime={effectiveDate}>{effectiveLabel}</time></>}</p>
     <h1>{title}</h1>
     <p class="summary">{summary}</p>
-    {!published && <p class="draft" role="note">Review draft. Not in effect.</p>}
+    {!effectiveDate && <p class="draft" role="note">Review draft. Not in effect.</p>}
     <slot />
   </main>
 </body>

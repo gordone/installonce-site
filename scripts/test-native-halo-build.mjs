@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { MEMBER_POLICIES, memberPolicyEffectiveDate } from '../src/lib/halo-member-policies.mjs';
 for(const path of ['index','method/index','app/index','my-halo/index','my-halo/dashboard/index','my-halo/overview/index','my-halo/plus/index','community/index','settings/index','business-dashboard/index','1607/index']) {
   assert.ok(existsSync('dist/'+path+'.html'),'Missing route '+path);
 }
@@ -25,3 +26,25 @@ if (turnstile) {
 }
 
 if(process.env.PUBLIC_HALO_TIERS_ENABLED==='1') { assert.ok(body.includes('id="tier-label"')); assert.ok(!body.includes('id="dashboard-screen"')); }
+
+const effectiveDate = memberPolicyEffectiveDate(process.env);
+const root = readFileSync('dist/index.html', 'utf8');
+const agreement = /<input[^>]+id="halo-signin-member-agreement"[^>]*>/;
+for (const page of [root, body]) {
+  const field = page.match(agreement)?.[0];
+  assert.equal(Boolean(field), Boolean(effectiveDate), 'Signup agreement rollout mismatch');
+  if (effectiveDate) {
+    assert.match(field, /type="checkbox"/);
+    assert.doesNotMatch(field, /\schecked(?:=|\s|>)/);
+    assert.ok(!page.includes('id="halo-signin-google"'), 'OAuth must not bypass signup agreement');
+    for (const [policy, version] of Object.entries(MEMBER_POLICIES)) {
+      assert.ok(page.includes(`href="/${policy}/?v=${version}"`));
+    }
+  }
+}
+for (const [policy, version] of Object.entries(MEMBER_POLICIES)) {
+  const page = readFileSync(`dist/${policy}/index.html`, 'utf8');
+  assert.ok(page.includes(`Version ${version}`));
+  assert.equal(page.includes('Review draft. Not in effect.'), !effectiveDate);
+  if (effectiveDate) assert.ok(page.includes(`datetime="${effectiveDate}"`));
+}
