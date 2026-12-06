@@ -42,3 +42,15 @@ jobs:
           PUBLIC_HALO_INTELLIGENCE_API_URL: https://api.halo.test
           PUBLIC_SUPABASE_URL: https://synthetic.supabase.co
           PUBLIC_SUPABASE_ANON_KEY: sb_publishable_synthetic_public_project_key
+
+      - name: Verify staged signup agreement and published policy pages
+        run: npm run build && node scripts/test-native-halo-build.mjs
+        env:
+          PUBLIC_HALO_TIERS_ENABLED: "1"
+          PUBLIC_HALO_INTELLIGENCE_ENABLED: "1"
+          PUBLIC_HALO_INTELLIGENCE_API_URL: https://api.halo.test
+          PUBLIC_SUPABASE_URL: https://synthetic.supabase.co
+          PUBLIC_SUPABASE_ANON_KEY: sb_publishable_synthetic_public_project_key
+          PUBLIC_HALO_MEMBER_POLICIES_ENABLED: "1"
+          PUBLIC_HALO_MEMBER_POLICIES_EFFECTIVE_DATE: "2026-12-06"
+          PUBLIC_HALO_GOOGLE_SIGN_IN: "true"

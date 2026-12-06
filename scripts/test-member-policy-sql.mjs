@@ -2,7 +2,21 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
-import { MEMBER_POLICIES, memberOtpOptions } from '../src/lib/halo-member-policies.mjs';
+import { MEMBER_POLICIES, memberOtpOptions, memberPolicyEffectiveDate } from '../src/lib/halo-member-policies.mjs';
+
+test('draft policies need no date and publication needs a valid effective date', () => {
+  const enabled = { PUBLIC_HALO_MEMBER_POLICIES_ENABLED: '1' };
+  assert.equal(memberPolicyEffectiveDate({}), null);
+  assert.throws(() => memberPolicyEffectiveDate(enabled), /require an approved/);
+  for (const date of ['2026-2-03', '2026-02-30', '2026-13-01', '2026-12-06T08:00:00Z']) {
+    assert.throws(() => memberPolicyEffectiveDate({
+      ...enabled, PUBLIC_HALO_MEMBER_POLICIES_EFFECTIVE_DATE: date,
+    }), /effective date|EFFECTIVE_DATE/);
+  }
+  assert.equal(memberPolicyEffectiveDate({
+    ...enabled, PUBLIC_HALO_MEMBER_POLICIES_EFFECTIVE_DATE: '2026-12-06',
+  }), '2026-12-06');
+});
 
 test('signup gate is staged and records current assent independently of editable metadata', async () => {
   const db = new PGlite();
