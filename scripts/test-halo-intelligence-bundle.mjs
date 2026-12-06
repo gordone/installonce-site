@@ -2,8 +2,30 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 const manifest=JSON.parse(readFileSync('src/generated/halo-intelligence-manifest.json','utf8'));
 const hash=(bytes)=>createHash('sha256').update(bytes).digest('hex');
+test('bundled auth adapter forwards the trusted host account email lookup', async () => {
+  const hostAuth = {
+    available: true,
+    async signIn() {},
+    async signOut() {},
+    async getAccessToken() { return 'synthetic-access'; },
+    async getAccountEmail(token) {
+      return this === hostAuth && token === 'synthetic-access' ? 'synthetic@example.test' : null;
+    },
+  };
+  globalThis.__HALO_HOST__ = { apiOrigin: 'https://api.halo.test', auth: hostAuth };
+  try {
+    const path = pathToFileURL(resolve('public' + manifest.publicPath + '/auth-adapter.js')).href;
+    const { auth } = await import(path + '?account-email-test');
+    assert.equal(await auth.getAccountEmail('another-session'), null);
+    assert.equal(await auth.getAccountEmail('synthetic-access'), 'synthetic@example.test');
+  } finally {
+    delete globalThis.__HALO_HOST__;
+  }
+});
 test('bundled source is pinned and every public file matches its recorded hash',()=>{
   assert.match(manifest.commit,/^[a-f0-9]{40}$/);
   assert.equal(manifest.repository,'gordone/halo-intelligence-mvp');
