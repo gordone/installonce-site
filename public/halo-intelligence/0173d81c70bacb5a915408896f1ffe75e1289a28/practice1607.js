@@ -222,6 +222,10 @@ export function mountPractice1607(model, actions) {
           model.step = "card"; model.side = "front"; update(); input.focus();
         });
       }
+      if (actions.build && !model.hasDetails && !model.readOnly && !model.building
+        && !model.buildError && model.statement.trim() && model.proof.trim()) {
+        secondary("Build my plan", build);
+      }
     }
     if (model.buildError && !model.building && !model.readOnly && actions.retryBuild) {
       secondary("Retry my plan", actions.retryBuild);
