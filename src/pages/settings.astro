@@ -12,7 +12,7 @@ import { aiProviders } from '../scripts/halo-ai-settings';
     <p><a href="/privacy/">Privacy Notice</a></p>
     <details id="refinement">
     <summary>AI refinement settings</summary>
-    <p>Choose an assistant for the Blueprint builder. These preferences stay in this browser.</p>
+    <p>Choose an assistant for the Blueprint builder. These preferences are saved separately for your signed-in account in this browser.</p>
     <form data-ai-settings hidden>
       <label>AI assistant
         <select name="provider">
@@ -20,9 +20,11 @@ import { aiProviders } from '../scripts/halo-ai-settings';
           {Object.entries(aiProviders).map(([id, { name }]) => <option value={id}>{name}</option>)}
         </select>
       </label>
-      <label>Context to reuse
-        <textarea name="context" maxlength="4000" rows={5} placeholder="Paste selected notes from your AI chat, such as your goals, routines, or constraints."></textarea>
+      <label><span>Context to reuse <span class="optional">(optional)</span></span>
+        <textarea name="context" aria-describedby="context-help context-sharing" maxlength="4000" rows={5} placeholder="For example: I have 15 minutes each morning, prefer small steps, and want to build a consistent writing routine."></textarea>
       </label>
+      <p id="context-help" class="field-help">Background you want the assistant to consider when refining a Blueprint: your goals, routines, available time, preferences, or constraints. You can write your own notes or paste a relevant excerpt from an AI conversation.</p>
+      <p id="context-sharing" class="field-help">Saved for your signed-in account in this browser and prefilled in the Blueprint builder. It is included when you create a refinement prompt or use the builder’s browser AI. Opening an assistant does not send these notes or connect to your AI account; you choose what to paste into that chat. Edit or clear these notes whenever you like.</p>
       <div class="actions">
         <button class="button" type="submit">Save AI settings</button>
         <a class="button secondary" data-open-provider target="_blank" rel="noopener noreferrer" hidden>Open assistant</a>
@@ -37,12 +39,20 @@ import { aiProviders } from '../scripts/halo-ai-settings';
   form,label{display:grid;gap:.55rem}
   form{gap:1rem}
   textarea{width:100%}
+  .optional{display:inline;font-weight:400;color:var(--utility-muted)}
+  .field-help{margin:0;font-size:.95rem;line-height:1.6;color:var(--utility-muted)}
+  .actions{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;margin-top:.5rem}
+  .actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-underline-offset:.2em}
+  .actions .button.secondary{padding:.55rem .8rem;border:1px solid #666878;border-radius:8px;text-decoration:none}
+  [data-settings-status]:empty{display:none}
+  @media(max-width:480px){.actions{align-items:stretch;flex-direction:column}.actions>*{width:100%}}
   .analytics-choice{display:flex;align-items:center;min-height:44px}
   details{margin-top:1.5rem;border-top:1px solid var(--utility-line);padding-top:1rem}
   summary{cursor:pointer}
 </style>
 <script>
   import { aiProviders, aiSettingsKey, readAiSettings, type AiProvider } from '../scripts/halo-ai-settings';
+  import { supabase } from '../scripts/halo-account';
   const analytics = document.querySelector<HTMLInputElement>('[data-halo-analytics]')!;
   const analyticsStatus = document.querySelector<HTMLElement>('[data-analytics-status]')!;
   const optIn = 'halo.analytics.opt-in';
@@ -70,9 +80,9 @@ import { aiProviders } from '../scripts/halo-ai-settings';
   const context = form.elements.namedItem('context') as HTMLTextAreaElement;
   const link = form.querySelector<HTMLAnchorElement>('[data-open-provider]')!;
   const status = document.querySelector<HTMLElement>('[data-settings-status]')!;
-  const saved = readAiSettings();
-  provider.value = saved.provider;
-  context.value = saved.context;
+  let owner: string | null = null;
+  let revision = 0;
+  const save = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   function updateLink() {
     const selected = aiProviders[provider.value as AiProvider];
     link.hidden = !selected;
@@ -81,13 +91,43 @@ import { aiProviders } from '../scripts/halo-ai-settings';
       link.textContent = `Open ${selected.name}`;
     }
   }
-  updateLink();
-  form.hidden = false;
+  async function loadAccount() {
+    const current = ++revision;
+    owner = null;
+    provider.value = ''; context.value = '';
+    provider.disabled = true; context.disabled = true; save.disabled = true;
+    updateLink(); form.hidden = false;
+    status.textContent = 'Checking your account…';
+    const result = await supabase?.auth.getUser().catch(() => null);
+    if (current !== revision) return;
+    owner = result?.data.user?.id ?? null;
+    const saved = readAiSettings(owner);
+    provider.value = saved.provider; context.value = saved.context;
+    provider.disabled = !owner; context.disabled = !owner; save.disabled = !owner;
+    status.textContent = owner ? '' : 'Sign in to My HALO to save AI preferences for your account.';
+    updateLink();
+  }
+  void loadAccount();
+  const subscription = supabase?.auth.onAuthStateChange((event) => {
+    if (['SIGNED_IN', 'SIGNED_OUT', 'USER_UPDATED'].includes(event)) {
+      ++revision; owner = null; context.value = ''; provider.value = ''; updateLink();
+      save.disabled = true; context.disabled = true; provider.disabled = true;
+      setTimeout(() => { void loadAccount(); }, 0);
+    }
+  }).data.subscription;
+  window.addEventListener('pagehide', () => subscription?.unsubscribe(), { once: true });
   provider.addEventListener('change', updateLink);
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    const expectedOwner = owner;
+    const result = await supabase?.auth.getUser().catch(() => null);
+    const key = aiSettingsKey(expectedOwner);
+    if (!key || result?.data.user?.id !== expectedOwner || owner !== expectedOwner) {
+      void loadAccount();
+      return;
+    }
     try {
-      localStorage.setItem(aiSettingsKey, JSON.stringify({ provider: provider.value, context: context.value.trim() }));
+      localStorage.setItem(key, JSON.stringify({ provider: provider.value, context: context.value.trim() }));
       status.textContent = 'AI settings saved.';
     } catch {
       status.textContent = 'Your browser could not save these settings.';

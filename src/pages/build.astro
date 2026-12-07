@@ -59,6 +59,7 @@ const fields = [
 </style>
 <script>
   import { aiProviders, aiSettingsKey, readAiSettings } from '../scripts/halo-ai-settings';
+  import { supabase } from '../scripts/halo-account';
   import { starterBlueprint } from '../scripts/blueprint-starter';
   const builder = document.querySelector<HTMLElement>('[data-builder]')!;
   const form = builder.querySelector('form')!;
@@ -86,8 +87,18 @@ const fields = [
     feedback.textContent = 'The saved draft could not be opened.';
   }
   for (const input of inputs) input.value = draft?.[input.name] ?? '';
-  let settings = readAiSettings();
-  context.value = typeof draft?.aiContext === 'string' ? draft.aiContext : settings.context;
+  const account = await supabase?.auth.getUser().catch(() => null);
+  const owner = account?.data.user?.id ?? null;
+  let settings = readAiSettings(owner);
+  // Old browser-wide drafts have no verified account owner; never reuse their AI context.
+  context.value = settings.context;
+  const authSubscription = supabase?.auth.onAuthStateChange((event, session) => {
+    if (['SIGNED_IN', 'SIGNED_OUT', 'USER_UPDATED'].includes(event) && (session?.user.id ?? null) !== owner) {
+      context.value = ''; response.value = ''; preview.value = '';
+      location.reload();
+    }
+  }).data.subscription;
+  window.addEventListener('pagehide', () => authSubscription?.unsubscribe(), { once: true });
   const providerLink = panel.querySelector<HTMLAnchorElement>('[data-open-provider]')!;
   function updateProvider() {
     providerLink.hidden = !settings.provider;
@@ -99,8 +110,8 @@ const fields = [
   }
   updateProvider();
   window.addEventListener('storage', (event) => {
-    if (event.key !== aiSettingsKey) return;
-    const next = readAiSettings();
+    if (event.key !== aiSettingsKey(owner)) return;
+    const next = readAiSettings(owner);
     if (!context.value || context.value === settings.context) context.value = next.context;
     settings = next;
     updateProvider();
@@ -258,7 +269,7 @@ const fields = [
     }
     const fields = Object.fromEntries(inputs.map(({ name, value }) => [name, value.trim()]));
     try {
-      localStorage.setItem(key, JSON.stringify({ ...fields, aiContext: context.value.trim(), originId: original?.id ?? null }));
+      localStorage.setItem(key, JSON.stringify({ ...fields, originId: original?.id ?? null }));
       if ((event.submitter as HTMLButtonElement | null)?.name === 'run') {
         capture('blueprint_started');
         location.assign(goal ? `/app/#${new URLSearchParams({ draft: draftId })}` : `/app/?draft=${encodeURIComponent(draftId)}`);
