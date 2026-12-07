@@ -18,7 +18,7 @@
     "@supabase/supabase-js": "^2.120.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.14",
-    "lucide-react": "^1.82.0",
+    "lucide-react": "^1.87.0",
     "posthog-js": "^1.455.4",
     "posthog-node": "^6.4.2",
     "tailwindcss": "^4.3.5"
