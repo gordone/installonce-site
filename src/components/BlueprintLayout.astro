@@ -1,5 +1,6 @@
 ---
 import HaloLogo from './HaloLogo.astro';
+import HaloSeo from './HaloSeo.astro';
 import { intelligenceConfig } from '../lib/halo-intelligence-config.mjs';
 const { myHaloPath } = intelligenceConfig(import.meta.env);
 const { title, description, noindex = false } = Astro.props;
@@ -13,6 +14,7 @@ const canonical = new URL(Astro.url.pathname, 'https://thehalomethod.co');
   <meta name="description" content={description} />
   {noindex && <meta name="robots" content="noindex" />}
   <link rel="canonical" href={canonical} />
+  <HaloSeo title={`${title} | The HALO Method`} description={description} />
   <link rel="icon" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
