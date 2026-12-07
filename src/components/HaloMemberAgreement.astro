@@ -8,7 +8,7 @@ const { id } = Astro.props;
     <input type="checkbox" id={id} data-halo-member-agreement />
     <span>I’m 18 or older, agree to the Terms of Service and acknowledge the Privacy Notice.</span>
   </label>
-  <p>Read the <a href={`/terms/?v=${MEMBER_POLICIES.terms}`} target="_blank" rel="noopener noreferrer">Terms of Service</a> and
+  <p>Read the <a href={`/terms/?v=${MEMBER_POLICIES.terms}`} target="_blank" rel="noopener noreferrer">Terms of Service</a>{' and '}
     <a href={`/privacy/?v=${MEMBER_POLICIES.privacy}`} target="_blank" rel="noopener noreferrer">Privacy Notice</a>.
     Required for a new account. Already a member? Leave this unchecked to sign in.</p>
 </div>

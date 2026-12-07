@@ -20,6 +20,13 @@
   max-inline-size: 100%;
   white-space: normal;
 }
+#halo-signin-dialog h2 { margin-block: 0 .75rem; line-height: 1.25; }
+#halo-signin-dialog > p { margin-block: 0 1.25rem; }
+#halo-signin-status:empty { display: none; }
+@media(max-width: 480px) {
+  #halo-signin-dialog .dialog-actions { flex-direction: column-reverse; align-items: stretch; }
+  #halo-signin-dialog .dialog-actions > button { width: 100%; }
+}
 
 .halo-public-preview {
   overflow: hidden;
