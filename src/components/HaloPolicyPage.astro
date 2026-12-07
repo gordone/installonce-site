@@ -1,5 +1,6 @@
 ---
 import { memberPolicyEffectiveDate } from '../lib/halo-member-policies.mjs';
+import HaloSeo from './HaloSeo.astro';
 const { title, version, summary, page } = Astro.props;
 const effectiveDate = memberPolicyEffectiveDate(import.meta.env);
 const effectiveLabel = effectiveDate && new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' })
@@ -12,6 +13,8 @@ const effectiveLabel = effectiveDate && new Intl.DateTimeFormat('en-US', { dateS
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   {!effectiveDate && <meta name="robots" content="noindex,nofollow" />}
   <meta name="description" content={summary} />
+  <link rel="canonical" href={`https://thehalomethod.co/${page}/`} />
+  <HaloSeo title={`${title} | The HALO Method`} description={summary} />
   <link rel="icon" href="/favicon.svg" />
   <title>{title} | The HALO Method</title>
 </head>

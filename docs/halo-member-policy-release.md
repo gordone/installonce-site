@@ -3,7 +3,7 @@
 ## Review before publication
 
 - **Confirmed:** Install Once LLC is the contracting entity and privacy controller. Mailing address: 530 Wainscott NW Rd, #373, Wainscott, NY 11975, United States.
-- **Open:** Provision `hello@thehalomethod.co` and test receiving and replying to a privacy request. Confirm the proposed adult-only signup rule, launch markets, accessibility of support, and the process for verified privacy requests.
+- **Mailbox verified 2026-12-06:** `hello@thehalomethod.co` receives email in Zoho and replies reach the operator's Gmail with SPF, DKIM and DMARC passing. Gmail placed the first test reply in Spam; the operator marked it not spam. Monitor inbox placement. Confirm launch markets, accessibility of support, and the process for verified privacy requests.
 - Validate the actual processor list, AI provider settings, data residency, subprocessors, international transfers and retention/backup rules. Add any regional disclosures required for the launch audience, including purposes and legal bases, retention periods or criteria, and rights and complaint contacts. Check community copying and account-erasure behavior against the final wording.
 - Approve both policies and archive the exact released text under its version before changing any policy copy. The version identifiers are not effective dates. Set `PUBLIC_HALO_MEMBER_POLICIES_EFFECTIVE_DATE` to the approved date (YYYY-MM-DD) when publishing; the build requires it and both policy pages display it.
 - Review mobile app disclosures separately before its app-store release. This work applies to the web membership flows only.

@@ -1,5 +1,6 @@
 ---
 import HaloLogo from '../components/HaloLogo.astro';
+import HaloSeo from '../components/HaloSeo.astro';
 import { chapters } from '../data/book-chapters';
 const orderedChapters = [...chapters].sort((a, b) => a.number - b.number);
 ---
@@ -11,6 +12,7 @@ const orderedChapters = [...chapters].sort((a, b) => a.number - b.number);
     <title>Reader Library | HALO</title>
     <meta name="description" content="HALO chapter materials, reader tools and the seven-day test." />
     <link rel="canonical" href="https://thehalomethod.co/book/" />
+    <HaloSeo title="Reader Library | The HALO Method" description="HALO chapter materials, reader tools and the seven-day test." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
