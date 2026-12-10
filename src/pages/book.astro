@@ -9,10 +9,10 @@ const orderedChapters = [...chapters].sort((a, b) => a.number - b.number);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Reader Library | HALO</title>
-    <meta name="description" content="HALO chapter materials, reader tools and the seven-day test." />
+    <title>The HALO Method Book | Hardcover, Paperback &amp; Kindle</title>
+    <meta name="description" content="Get The HALO Method in hardcover, paperback or Kindle. Choose your Amazon store and explore the reader library." />
     <link rel="canonical" href="https://thehalomethod.co/book/" />
-    <HaloSeo title="Reader Library | The HALO Method" description="HALO chapter materials, reader tools and the seven-day test." />
+    <HaloSeo title="The HALO Method Book" description="Get The HALO Method in hardcover, paperback or Kindle. Choose your Amazon store and explore the reader library." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
@@ -23,8 +23,31 @@ const orderedChapters = [...chapters].sort((a, b) => a.number - b.number);
     </header>
     <main id="library">
       <p class="eyebrow">THE BOOK</p>
-      <h1>Reader library</h1>
+      <h1>The HALO Method</h1>
       <p class="tagline"><b>H</b>appened <b>A</b>lready. <b>L</b>ive <b>O</b>n.</p>
+      <p>Explore the method behind your Identity Card, your first 60 seconds and seven days of practice.</p>
+      <section class="purchase" aria-labelledby="buy-heading">
+        <h2 id="buy-heading">Get the book</h2>
+        <label for="amazon-store">Your Amazon store</label>
+        <select id="amazon-store">
+          <option value="com">United States — Amazon.com</option>
+          <option value="co.uk">United Kingdom — Amazon.co.uk</option>
+          <option value="ca">Canada — Amazon.ca</option>
+          <option value="com.au">Australia — Amazon.com.au</option>
+          <option value="de">Germany — Amazon.de</option>
+          <option value="fr">France — Amazon.fr</option>
+          <option value="it">Italy — Amazon.it</option>
+          <option value="es">Spain — Amazon.es</option>
+        </select>
+        <div class="formats" aria-label="Book formats">
+          <a data-book-asin="B0HTTPFK1N" href="https://www.amazon.com/dp/B0HTTPFK1N" rel="noopener noreferrer">Hardcover <span>View on Amazon.com ↗</span></a>
+          <a data-book-asin="B0HTR3CBK4" href="https://www.amazon.com/dp/B0HTR3CBK4" rel="noopener noreferrer">Paperback <span>View on Amazon.com ↗</span></a>
+          <a data-book-asin="B0HTM3F25K" href="https://www.amazon.com/dp/B0HTM3F25K" rel="noopener noreferrer">Kindle <span>View on Amazon.com ↗</span></a>
+        </div>
+        <p id="store-status" role="status" aria-live="polite">Links open Amazon.com.</p>
+        <p class="availability">Formats, prices and availability vary by store. Amazon will show the current options.</p>
+        <noscript><p>The format links above open the US store. For other stores, enable JavaScript to use the selector.</p></noscript>
+      </section>
       <section aria-labelledby="chapters-heading">
         <h2 id="chapters-heading">By chapter</h2>
         {orderedChapters.length === 0 ? <p class="empty">Chapter materials are coming soon.</p> :
@@ -52,7 +75,30 @@ const orderedChapters = [...chapters].sort((a, b) => a.number - b.number);
     <footer><a href="/">The HALO Method</a><span>HALO reader materials</span></footer>
   </body>
 </html>
+<script>
+  const store = document.querySelector<HTMLSelectElement>('#amazon-store');
+  const allowed = ['com', 'co.uk', 'ca', 'com.au', 'de', 'fr', 'it', 'es'];
+  function updateStore() {
+    if (!store) return;
+    const domain = allowed.includes(store.value) ? store.value : 'com';
+    document.querySelectorAll<HTMLAnchorElement>('[data-book-asin]').forEach(link => {
+      link.href = `https://www.amazon.${domain}/dp/${link.dataset.bookAsin}`;
+      const caption = link.querySelector('span');
+      if (caption) caption.textContent = `View on Amazon.${domain} ↗`;
+    });
+    const status = document.querySelector('#store-status');
+    if (status) status.textContent = `Links open Amazon.${domain}.`;
+    try { localStorage.setItem('halo-book-store', domain); } catch { /* Selection still works without storage. */ }
+  }
+  try {
+    const saved = localStorage.getItem('halo-book-store');
+    if (store && saved && allowed.includes(saved)) store.value = saved;
+  } catch { /* Storage is optional. */ }
+  store?.addEventListener('change', updateStore);
+  updateStore();
+</script>
 <style>
+  .purchase{padding:28px;background:linear-gradient(135deg,#151c31,#10131e);color:#f2f3ff;border:1px solid #7786df;border-radius:16px}.purchase label{display:block;margin-bottom:8px}.purchase select{width:100%;min-height:48px;padding:12px;font:inherit;color:#f2f3ff;background:#1a2034;border:1px solid #8894d5;border-radius:8px}.formats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}.formats a{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:20px 16px;border:1px solid #8894d5;border-radius:10px;min-height:100px;font-size:21px;text-decoration:none}.formats a:hover{background:#263052}.formats a span,.availability,#store-status{font-size:14px}.purchase a:focus-visible,.purchase select:focus-visible{outline:3px solid #b9c3ff;outline-offset:4px}.availability{color:#c2c9e3}.purchase p:last-child{margin-bottom:0}@media(max-width:650px){.purchase{padding:20px}.formats{grid-template-columns:1fr}.formats a{min-height:80px}}
   :global(body){margin:0;background:#fff;color:#111;font:16px/1.6 Arial,sans-serif}
   *{box-sizing:border-box;letter-spacing:0}
   a{color:inherit;text-underline-offset:4px}
