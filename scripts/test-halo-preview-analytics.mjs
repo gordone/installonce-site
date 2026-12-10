@@ -38,3 +38,9 @@ test('Insights analytics allow bounded categories and feedback, never member tex
   assert.equal(capture(input),false); assert.equal(sent.length,0);
   assert.equal(previewProperties({event:'halo_insights_opened',tier:'free',category:'execution'}).category,'execution');
 });
+
+ test('Invitation analytics discard all user content and bearer material',()=>{
+  const clean=previewProperties({event:'invitation_joined',tier:'free',secret:'private-token',label:'Private name',plan_id:'private-id',note:'private-note'});
+  assert.deepEqual(Object.keys(clean).sort(),['$geoip_disable','$process_person_profile','halo_schema','surface','tier'].sort());
+  assert.equal(previewProperties({event:'invitation_unknown',tier:'free'}),null);
+});
