@@ -75,3 +75,14 @@
   .native-halo-mobile .native-halo-wordmark { width: 76px; }
   .native-halo-product { display: none; }
 }
+
+.halo-landing-book { padding: clamp(1.25rem, 4vw, 2rem); border: 1px solid #7786df; border-radius: 16px; background: linear-gradient(135deg, #151c31, #10131e); color: #f2f3ff; }
+.halo-landing-book h2 { margin: 0 0 .65rem; }
+.halo-landing-book p { margin: .65rem 0; }
+.halo-book-formats { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.25rem 0; }
+.halo-book-formats a { display: inline-flex; justify-content: center; align-items: center; min-height: 48px; padding: .65rem 1.2rem; border: 1px solid #8894d5; border-radius: 8px; background: #202945; color: #f2f3ff; text-decoration: none; }
+.halo-book-formats a:hover { background: #303d66; }
+.halo-landing-book a:focus-visible { outline: 3px solid #b9c3ff; outline-offset: 4px; }
+.halo-book-store-note { color: #c2c9e3; font-size: .9rem; }
+.halo-book-store-note a { color: #b9c3ff; text-underline-offset: .18em; }
+@media (max-width: 400px) { .halo-book-formats a { flex: 1 1 100%; } }
