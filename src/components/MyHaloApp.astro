@@ -50,7 +50,7 @@ const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'se
       </div>
     </section>
   </template>}
-  {memberPoliciesEnabled && <nav class="halo-legal-links" aria-label="Member policies"><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy &amp; choices</a></nav>}
+  <nav class="halo-legal-links" aria-label="About HALO"><a href="/book/">The Book</a>{memberPoliciesEnabled && <><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy &amp; choices</a></>}</nav>
   <dialog id="halo-signin-dialog" aria-labelledby="halo-signin-title" aria-describedby="halo-signin-privacy">
     <h2 id="halo-signin-title">Sign in to HALO</h2>
     <p id="halo-signin-privacy">Use your existing HALO email. We’ll send a secure link that verifies your email and signs you in.</p>
