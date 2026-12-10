@@ -20,7 +20,7 @@ test('invalid bearer is not stored; disabled storage provides manual-code recove
  assert.equal(r.saved.size,0);assert.match(r.status.textContent,/invitation code/);assert.equal(r.history[0][2],'/join/');
 });
 test('landing metadata and content contain only generic invitation information',()=>{
- const html=readFileSync('dist/join/index.html','utf8');
+ const html=readFileSync('src/pages/join.astro','utf8');
  assert.match(html,/noindex,nofollow/);assert.match(html,/no-referrer/);
  assert.match(html,/https:\/\/thehalomethod.co\/invitation-preview.png/);
  assert.doesNotMatch(html,/posthog|supabase|googletag|PRIVATE OBSERVATION/);
