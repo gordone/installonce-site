@@ -1,0 +1,60 @@
+---
+import { apiOrigin } from '../lib/halo-intelligence-config.mjs';
+const api = apiOrigin(import.meta.env.PUBLIC_HALO_INTELLIGENCE_API_URL) || '';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>HALO · 1·60·7 — You’re invited.</title>
+  <meta name="description" content="Choose who you want to become. Take one small action. Repeat for seven days." />
+  <meta property="og:title" content="HALO · 1·60·7" />
+  <meta property="og:description" content="Seven days. Together. Your identity stays private." />
+  <meta property="og:image" content="https://thehalomethod.co/invitation-preview-v22.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="HALO · 1·60·7. Seven days. Together. Illustrative seven-day grid. Your identity stays private." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://thehalomethod.co/join/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.svg" />
+</head>
+<body>
+  <main data-invitation-api={api}>
+    <p class="eyebrow">HALO · 1·60·7</p>
+    <h1>You’re invited.</h1>
+    <p class="intro">Do your own seven days alongside a friend.</p>
+    <div class="explanation" aria-label="How 1·60·7 works">
+      <div><strong>1</strong><h2>One identity</h2><p>Choose who you want to be.</p></div>
+      <div><strong>60</strong><h2>Sixty seconds</h2><p>Start with one small action.</p></div>
+      <div><strong>7</strong><h2>Seven days</h2><p>Practice and learn.</p></div>
+    </div>
+    <p class="privacy"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Your identity stays private.</p>
+    <button id="join-invitation" type="button">Join 1·60·7</button>
+    <p class="note">Free. Share your seven-day grid only if you choose.</p>
+    <p id="invitation-status" role="status" aria-live="polite"></p>
+    <noscript><p>Enable JavaScript to join this invitation.</p></noscript>
+  </main>
+  <script src="../scripts/invitation-entry-v22.js"></script>
+</body>
+</html>
+<style>
+  :global(*){box-sizing:border-box}
+  :global(body){margin:0;background:#090a0f;color:#f4f5fa;font:16px/1.5 system-ui,sans-serif}
+  main{width:min(100%,560px);margin:auto;padding:clamp(20px,5vh,48px) 20px 20px}
+  p{margin:0}.eyebrow{color:#acb9ff;font-size:13px;letter-spacing:.12em}
+  h1{font-size:clamp(32px,8vw,48px);line-height:1.1;margin:16px 0 12px;letter-spacing:-.03em}
+  .intro{font-size:17px;max-width:28rem}
+  .explanation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}
+  .explanation strong{font-size:30px;line-height:1.2;color:#acb9ff}
+  h2{font-size:13px;line-height:1.4;margin:6px 0}.explanation p{font-size:13px;color:#b8bfd1;line-height:1.4}
+  .privacy{display:flex;gap:8px;align-items:center;font-size:14px;margin:0 0 18px}
+  .privacy svg{flex-shrink:0}
+  button{font:700 17px/1.4 system-ui,sans-serif;min-height:52px;width:100%;background:#535bc2;color:#fff;border:1px solid #8d9aff;border-radius:10px;padding:12px;cursor:pointer}
+  button:disabled{opacity:.65;cursor:wait}button:focus-visible{outline:3px solid #b7c7ff;outline-offset:4px}
+  .note{font-size:12px;color:#a8afc6;margin-top:12px}#invitation-status{font-size:13px;margin-top:12px;color:#b8c5ff}
+  @media(max-height:600px){main{padding-top:18px}h1{margin-top:12px}.explanation{margin:18px 0}}
+</style>

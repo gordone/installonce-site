@@ -57,13 +57,17 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
     status.textContent = 'Sending your sign-in link…';
     try {
       const { error } = await client.auth.signInWithOtp({ email: address,
-        options: { emailRedirectTo: redirectTo, ...memberOtpOptions(agreement), ...(captchaToken ? { captchaToken } : {}) } });
+        options: { emailRedirectTo: current.invitationTicket
+          ? new URL('/join/continue/' + current.invitationTicket, redirectTo).href : redirectTo,
+          ...memberOtpOptions(agreement), ...(captchaToken ? { captchaToken } : {}) } });
       if (pending !== current) return;
       if (error) throw new Error();
       challenge?.remove();
       current.sent = true;
       current.sending = false;
-      status.textContent = current.forPlan
+      status.textContent = current.invitationTicket
+        ? 'Check your inbox or spam folder. Open your secure link to finish joining—no second Join needed.'
+        : current.forPlan
         ? 'Check your inbox or spam folder. Open the link in this browser to sign in and start your own 1\u00b760\u00b77.'
         : 'Check your inbox or spam folder. Open the link in this browser to verify your email, then return to this tab to pick up your card.';
     } catch {
@@ -96,7 +100,7 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
   return Object.freeze({
     available: !!client,
     autoConnect: true,
-    async signIn({ forPlan = false } = {}) {
+    async signIn({ forPlan = false, invitationTicket = null } = {}) {
       if (!client || disposed) throw new Error('Account sign-in unavailable');
       const { data, error } = await client.auth.getSession();
       if (error) throw new Error('Account session unavailable');
@@ -104,11 +108,14 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
       if (pending) return pending.promise;
       let resolve, reject;
       const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
-      pending = { promise, resolve, reject, sending: false, sent: false, forPlan };
+      pending = { promise, resolve, reject, sending: false, sent: false, forPlan,
+        invitationTicket: typeof invitationTicket === 'string' && /^[A-Za-z0-9_-]{43}$/.test(invitationTicket) ? invitationTicket : null };
       email.value = ''; email.disabled = false; send.disabled = false;
       resetAgreement();
       if (title) title.textContent = forPlan ? 'Create your account or sign in' : 'Sign in to HALO';
-      if (explanation) explanation.textContent = forPlan
+      if (explanation) explanation.textContent = pending.invitationTicket
+        ? 'Enter your email to finish joining your friend. Your identity stays private.'
+        : forPlan
         ? 'Enter your email to get a secure sign-in link. Once verified, you can write your own card and build a plan.'
         : 'We’ll email you a secure link that verifies your address and signs you in.';
       status.textContent = '';

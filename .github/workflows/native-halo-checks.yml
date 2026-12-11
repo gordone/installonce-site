@@ -54,3 +54,13 @@ jobs:
           PUBLIC_HALO_MEMBER_POLICIES_ENABLED: "1"
           PUBLIC_HALO_MEMBER_POLICIES_EFFECTIVE_DATE: "2026-12-06"
           PUBLIC_HALO_GOOGLE_SIGN_IN: "true"
+
+      - name: Build flagged Invitations v2.2 with synthetic public settings
+        run: npm run build
+        env:
+          PUBLIC_HALO_TIERS_ENABLED: "1"
+          PUBLIC_HALO_INTELLIGENCE_ENABLED: "1"
+          PUBLIC_HALO_INVITATIONS_V22_ENABLED: "1"
+          PUBLIC_HALO_INTELLIGENCE_API_URL: https://api.halo.test
+          PUBLIC_SUPABASE_URL: https://synthetic.supabase.co
+          PUBLIC_SUPABASE_ANON_KEY: sb_publishable_synthetic_public_project_key
