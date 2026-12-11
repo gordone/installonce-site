@@ -1,12 +1,14 @@
 ---
-const { title, description } = Astro.props;
+import HaloSeo from './HaloSeo.astro';
+const { title, description, indexable = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="noindex,follow" />
+  <meta name="robots" content={indexable ? 'index,follow' : 'noindex,follow'} />
+  {indexable && <><link rel="canonical" href={new URL(Astro.url.pathname, 'https://thehalomethod.co')} /><HaloSeo title={title} description={description} /></>}
   <meta name="description" content={description} />
   <link rel="icon" href="/favicon.svg" />
   <title>{title} | The HALO Method</title>

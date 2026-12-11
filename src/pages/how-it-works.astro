@@ -1,0 +1,57 @@
+---
+import HaloUtilityLayout from '../components/HaloUtilityLayout.astro';
+const rules = [
+  ['Choose Now', 'Make your identity and next decision clear.'],
+  ['Act Now', 'Take the small action in front of you.'],
+  ['Stop Negotiating', 'Notice hesitation. Return to your decision.'],
+  ['Learn and Return', 'If you slip, learn from it and begin again.'],
+];
+---
+<HaloUtilityLayout title="How HALO works" description="One identity. One small action. Seven days. A visual introduction to The HALO Method—no book required." indexable={true}>
+  <p class="eyebrow">HALO · 1 · 60 · 7</p>
+  <h1>Choose who you want to become.<br />Begin with one small action.</h1>
+  <p class="intro">You don’t need to have read the book. Try one identity, start with 60 seconds, and practice for seven days.</p>
+  <ol class="steps">
+    <li class="step">
+      <div class="step-heading"><span class="number">1</span><div><h2>One identity</h2><p>Choose who you want to be.</p></div></div>
+      <p>Tell HALO what you want to start. It helps turn your words into an editable Identity Card and a small plan.</p>
+      <div class="example-card" aria-label="Example Identity Card">
+        <p class="card-label">EXAMPLE · THE CARD</p><p class="card-heading">It already happened.</p>
+        <p class="handwriting">I read one page before bed.</p>
+        <p class="card-question">What would someone who reads do right now?</p>
+      </div>
+      <p class="caption">Write the conduct you can practice. You can change the wording.</p>
+    </li>
+    <li class="step">
+      <div class="step-heading"><span class="number">60</span><div><h2>Sixty seconds</h2><p>Start with one small action.</p></div></div>
+      <div class="action-example"><span class="timer" aria-label="60 seconds to begin">60<span>SECONDS TO BEGIN</span></span><p>Open a book.<br /><strong>Read one sentence.</strong></p></div>
+      <p>The timer helps you begin. Afterwards, record what you actually did. A timer does not complete an action for you.</p>
+    </li>
+    <li class="step">
+      <div class="step-heading"><span class="number">7</span><div><h2>Seven days</h2><p>Practice and learn.</p></div></div>
+      <ol class="seven-days" aria-label="Illustrative seven-day practice, no progress recorded">
+        {Array.from({length: 7}, (_, i) => <li><span>Day {i + 1}</span><b aria-hidden="true">—</b></li>)}
+      </ol>
+      <p>Check in with what happened, including a missed day. Look for what helps. After seven days, keep the practice, refine it or choose another.</p>
+    </li>
+  </ol>
+  <section class="rhythm" aria-labelledby="rhythm-title"><h2 id="rhythm-title">Four Rules. A daily rhythm.</h2>
+    <div class="rules">{rules.map(([title, text]) => <div><h3>{title}</h3><p>{text}</p></div>)}</div>
+    <p class="caption">Your check-ins are your own reports, not a grade or a verified result.</p>
+  </section>
+  <aside class="privacy"><strong>Your identity stays private.</strong><p>Your card, plans and evidence stay yours. You may invite a friend and choose to share only your seven-day grid.</p></aside>
+  <div class="explainer-actions"><a class="primary" href="/">Try 1·60·7</a><a href="/book/">Explore the book</a></div>
+</HaloUtilityLayout>
+<style>
+  .eyebrow{color:#a5aeff;letter-spacing:.13em;font-size:.8rem}
+  h1{font-size:clamp(2rem,6vw,3.2rem);letter-spacing:-.035em}h2{font-size:1.5rem;line-height:1.2;margin:0 0 .4rem}h3{font-size:1rem;margin:0 0 .5rem}
+  .intro{color:#b8bfd1;font-size:1.15rem;max-width:38rem}.steps{list-style:none;padding:0;display:grid;gap:1.25rem;margin:2rem 0}
+  .step,.rhythm,.privacy{background:linear-gradient(135deg,#151c31,#10131e);border:1px solid #6879ca;border-radius:16px;padding:clamp(1.25rem,4vw,2rem)}
+  .step-heading{display:flex;gap:1.25rem;align-items:center}.step-heading p{margin:0;color:#b8bfd1}.number{font-size:3rem;font-weight:700;color:#a5aeff;line-height:1}
+  .example-card{background:repeating-linear-gradient(#f6f7ff 0,#f6f7ff 39px,#cdd4ec 39px,#cdd4ec 40px);color:#182b50;border:2px solid #8192e8;border-radius:12px;padding:20px;margin-top:1.5rem}
+  .card-label{font-size:10px;letter-spacing:.13em;margin:0}.card-heading{font:1.35rem/1.4 Georgia,serif;margin:.75rem 0}.handwriting{font:italic 1.7rem/1.5 Georgia,serif;margin:.8rem 0 1.4rem}.card-question{font:1rem/1.5 Georgia,serif;margin:0}
+  .caption{font-size:.85rem;color:#b8bfd1}.action-example{display:flex;align-items:center;gap:1.5rem;margin:1.5rem 0}.timer{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 130px;width:130px;height:130px;border:3px solid #8192e8;border-radius:50%;font-size:3rem;color:#b9c3ff;line-height:1.2}.timer span{font:9px/1.4 ui-monospace,monospace;letter-spacing:.08em}
+  .seven-days{list-style:none;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:1.5rem 0}.seven-days li{display:flex;flex-direction:column;align-items:center;gap:12px;background:#1b2440;border:1px solid #6879ca;border-radius:8px;padding:12px 0}.seven-days span{font-size:11px}.seven-days b{color:#a5aeff;font-weight:400}
+  .rhythm{margin-top:2rem}.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;margin-top:1.5rem}.rules p{margin:0;color:#b8bfd1}.privacy{margin-top:1.25rem}.privacy p{margin-bottom:0;color:#b8bfd1}.explainer-actions{display:flex;flex-wrap:wrap;align-items:center;gap:1.25rem;margin-top:1.5rem}.primary{padding:.8rem 1.2rem;min-height:48px;background:#535bc2;border-radius:8px;color:white;text-decoration:none;font-weight:700}
+  @media(max-width:400px){.action-example{gap:1rem}.timer{flex-basis:100px;width:100px;height:100px;font-size:2.5rem}.rules{grid-template-columns:1fr}.seven-days{gap:4px}.seven-days span{font-size:9px}}
+</style>
