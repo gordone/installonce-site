@@ -2675,7 +2675,7 @@ function practiceModuleScreen() {
     ? wording.current_intention : null;
   const execution = state.plan?.cycle_execution;
   const module = mountPractice1607(practiceModule, {
-    ...(!state.plan && !state.sample && state.owner && !state.active.length &&
+    ...(!state.plan && !state.sample && state.owner && state.policy?.four_rules_enabled === true && !state.active.length &&
       !state.items.some(item => item.started || item.initiative_id) ? {firstDay(statement, duration) {
         return buildWhilePracticing(statement, duration, {beginAfterSave:true, newIdentity:!!state.seedBlueprint});
       }} : {}),
