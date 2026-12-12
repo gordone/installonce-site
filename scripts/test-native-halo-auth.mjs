@@ -78,6 +78,30 @@ test('existing session connects without dialog or OTP', async () => {
   assert.equal(s.dialog.open, false); assert.equal(s.requests.length, 0);
   assert.equal(await s.auth.getAccessToken(), 'synthetic-access'); s.auth.dispose();
 });
+
+test('explicit invitation acceptance survives OTP callback without a second Join', async () => {
+  const s = setup();
+  const ticket = 'A'.repeat(43);
+  const pending = s.auth.signIn({forPlan:true, invitationTicket:ticket});
+  await s.tick();
+  assert.match(s.explanation.textContent, /finish joining/);
+  s.email.value = 'synthetic@example.test';
+  s.form.dispatchEvent(new Event('submit'));
+  await s.tick();
+  assert.equal(s.requests[0].options.emailRedirectTo, 'https://thehalomethod.co/join/continue/' + ticket);
+  assert.match(s.status.textContent, /no second Join/);
+  assert.equal(s.requests[0].options.data?.email_summaries, undefined);
+  s.event('SIGNED_IN', {access_token:'verified-access'});s.flush();
+  await pending;s.auth.dispose();
+});
+
+test('untrusted invitation return values cannot change the callback destination', async () => {
+  const s = setup();
+  const pending = s.auth.signIn({invitationTicket:'https://evil.test/'});
+  await s.tick();s.email.value='synthetic@example.test';s.form.dispatchEvent(new Event('submit'));await s.tick();
+  assert.equal(s.requests[0].options.emailRedirectTo,'https://thehalomethod.co/my-halo/');
+  s.auth.dispose();await assert.rejects(pending);
+});
 test('account email is read only for the token verified by My HALO', async () => {
   const s = setup();
   s.event('SIGNED_IN', { access_token: 'new-token', user: { email: 'member@example.test' } });
