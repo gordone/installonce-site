@@ -48,6 +48,7 @@ const orderedChapters = [...chapters].sort((a, b) => a.number - b.number);
         <p class="availability">Formats, prices and availability vary by store. Amazon will show the current options.</p>
         <noscript><p>The format links above open the US store. For other stores, enable JavaScript to use the selector.</p></noscript>
       </section>
+      <p><a href="/share/">Download a HALO card to share by text or email</a></p>
       <section aria-labelledby="chapters-heading">
         <h2 id="chapters-heading">By chapter</h2>
         {orderedChapters.length === 0 ? <p class="empty">Chapter materials are coming soon.</p> :
@@ -76,6 +77,7 @@ const orderedChapters = [...chapters].sort((a, b) => a.number - b.number);
   </body>
 </html>
 <script>
+  import {bookStore} from '../lib/halo-book-links.mjs';
   const store = document.querySelector<HTMLSelectElement>('#amazon-store');
   const allowed = ['com', 'co.uk', 'ca', 'com.au', 'de', 'fr', 'it', 'es'];
   function updateStore() {
@@ -94,6 +96,8 @@ const orderedChapters = [...chapters].sort((a, b) => a.number - b.number);
     const saved = localStorage.getItem('halo-book-store');
     if (store && saved && allowed.includes(saved)) store.value = saved;
   } catch { /* Storage is optional. */ }
+  const requestedStore = new URLSearchParams(location.search).get('store');
+  if (store && requestedStore) store.value = bookStore(requestedStore).id;
   store?.addEventListener('change', updateStore);
   updateStore();
 </script>
