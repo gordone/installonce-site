@@ -7,7 +7,14 @@
 .native-halo-search svg { width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round; }
 @media(max-width:760px){ .native-halo-search span{display:none} }
 .halo-legal-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem 1.5rem; padding: 1.2rem; }
-.halo-legal-links a { text-decoration: underline; text-underline-offset: .18em; }
+.halo-legal-links a,
+footer a,
+.halo-legal-links a:visited,
+footer a:visited { color: #bdcaff; text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: .08em; }
+.halo-legal-links a:hover,
+footer a:hover { color: #ffffff; text-decoration-thickness: .12em; }
+.halo-legal-links a:focus-visible,
+footer a:focus-visible { color: #ffffff; outline: 3px solid #bdcaff; outline-offset: 4px; border-radius: 2px; }
 #halo-signin-dialog .halo-member-agreement { margin: .85rem 0; --halo-policy-link: #b9c5ff; }
 #halo-signin-dialog .dialog-actions {
   display: flex;
