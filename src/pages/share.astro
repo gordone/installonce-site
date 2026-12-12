@@ -1,0 +1,39 @@
+---
+import HaloUtilityLayout from '../components/HaloUtilityLayout.astro';
+import {bookStores, bookLinks, shareMessage} from '../lib/halo-book-links.mjs';
+---
+<HaloUtilityLayout title="Share HALO" description="Download a HALO card for text or email, and find The HALO Method book in your Amazon country store." indexable={true}>
+  <p class="eyebrow">PASS ON A SMALL START</p>
+  <h1>Share HALO.</h1>
+  <p class="intro">A card for a friend. The website and the book, all in one place. No sign-in needed.</p>
+  <section class="share-panel" aria-labelledby="store-heading">
+    <h2 id="store-heading">Choose your book links</h2>
+    <label for="share-store">Amazon country store</label>
+    <select id="share-store">{bookStores.map(store=><option value={store.id}>{store.label} — Amazon.{store.id}</option>)}</select>
+    <div class="formats" aria-label="Book formats">{bookLinks('com').map(link=><a data-share-format={link.asin} href={link.href} rel="noopener noreferrer">{link.label} ↗</a>)}</div>
+    <p class="hint">Formats, prices and availability vary by store. Amazon shows the current options.</p>
+  </section>
+  <section class="cards" aria-label="Downloadable HALO cards">
+    {[{id:'image',title:'With the landing-page image'},{id:'simple',title:'Simple card'}].map(card=><article class="share-panel">
+      <h2>{card.title}</h2>
+      <img data-share-preview={card.id} class="card-preview" src={`/share/halo-card-${card.id}.png`} alt={`HALO share card: ${card.title.toLowerCase()}. One identity, sixty seconds, seven days. Website and international book links.`} width="1080" height="1500" loading={card.id==='simple'?'lazy':'eager'} />
+      <div class="actions"><a data-share-image={card.id} class="primary" href={`/share/halo-card-${card.id}.png`} download>Download image</a><a data-share-pdf={card.id} href={`/share/halo-card-${card.id}-us.pdf`} download>Download PDF</a></div>
+      <button class="share-card" data-share-card={card.id} type="button" hidden>Share card</button>
+    </article>)}
+  </section>
+  <p class="hint">Images aren’t clickable. Send the message below with the image, or use the PDF for clickable website, format and country links. The PDF uses your selected store.</p>
+  <section class="share-panel" aria-labelledby="message-heading">
+    <h2 id="message-heading">Ready for text or email</h2>
+    <label for="share-message">Message with website and book links</label>
+    <textarea id="share-message" rows="12" readonly>{shareMessage('com')}</textarea>
+    <div class="actions"><button id="copy-share-message" type="button" hidden>Copy message</button><a id="email-share-message" href={`mailto:?subject=${encodeURIComponent('A small start with HALO')}&body=${encodeURIComponent(shareMessage('com'))}`}>Open email draft</a><a id="download-share-message" href="/share/halo-message-us.txt" download>Download text</a></div>
+    <p id="share-status" role="status" aria-live="polite"></p>
+    <noscript><p>Downloads and links above use the US store. You can select another country on <a href="/book/">the book page</a> with JavaScript enabled.</p></noscript>
+  </section>
+  <p class="privacy">This card is public. It contains no personal Identity Card, invitation code, evidence or progress.</p>
+  <p><a href="/">Try 1·60·7</a> · <a href="/how-it-works/">How HALO works</a> · <a href="/book/">The book</a></p>
+</HaloUtilityLayout>
+<script src="../scripts/halo-share-kit.js"></script>
+<style>
+  .eyebrow{color:#a5aeff;font-size:.8rem;letter-spacing:.14em}.intro{font-size:1.15rem;color:#b8bfd1;max-width:38rem}.share-panel{background:linear-gradient(135deg,#151c31,#10131e);border:1px solid #6879ca;border-radius:16px;padding:clamp(1rem,4vw,1.6rem);margin-top:1.5rem}h2{font-size:1.25rem;margin:0 0 1rem}label{display:block;margin-bottom:.6rem}select,textarea{width:100%;max-width:100%}.formats,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin-top:1rem}.formats a,.actions a{display:inline-flex;align-items:center;min-height:44px}.formats a{padding:.4rem .6rem;border:1px solid #6879ca;border-radius:8px}.hint,.privacy{font-size:.875rem;color:#b8bfd1}.cards{display:grid;gap:1.5rem}.cards .share-panel{margin:0}.cards{margin-top:1.5rem}.card-preview{width:100%;height:auto;display:block;border-radius:12px}.primary{background:#535bc2;color:white;padding:.55rem .8rem;border-radius:8px;text-decoration:none;font-weight:700}.share-card{margin-top:.8rem;width:100%}textarea{font-size:.9rem;line-height:1.6;resize:vertical}#share-status{margin-bottom:0;min-height:1.5em}.privacy{margin-top:1.5rem}@media(min-width:700px){.cards{grid-template-columns:1fr 1fr}}
+</style>
