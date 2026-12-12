@@ -20,6 +20,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run test:native-halo
+      - run: npm run test:amazon-ads
       - run: npm run test:mission-control
       - run: npm run test:agent-bridge
       - run: npm run build

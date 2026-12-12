@@ -115,7 +115,6 @@ const policies = import.meta.env.PUBLIC_HALO_MEMBER_POLICIES_ENABLED === '1';
       const { error } = await client.auth.signOut({ scope: 'local' });
       if (error) status.textContent = 'Could not sign out. Try again.';
       else {
-        capture('auth_signed_out');
         location.reload();
       }
     });

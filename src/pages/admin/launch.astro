@@ -4,6 +4,7 @@ import HaloLaunchOverview from '../../components/HaloLaunchOverview.astro';
 import HaloMarketingLaunch from '../../components/HaloMarketingLaunch.astro';
 import HaloAccount from '../../components/HaloAccount.astro';
 import HaloProjectPlan from '../../components/HaloProjectPlan.astro';
+import HaloAmazonAds from '../../components/HaloAmazonAds.astro';
 ---
 <BlueprintLayout title="HALO Launch Dashboard" description="Staff overview of the HALO launch plan." noindex={true}>
   <section class="launch">
@@ -13,10 +14,12 @@ import HaloProjectPlan from '../../components/HaloProjectPlan.astro';
       <a href="/admin/execution/">Mission Control</a>
       <a href="/admin/production/">Production control</a>
       <a href="#project-plan">Project Plan</a>
+      <a href="#amazon-ads">Amazon Ads</a>
     </nav>
     <HaloAccount existingOnly />
     <HaloProjectPlan />
     <HaloMarketingLaunch />
+    <HaloAmazonAds />
     <HaloLaunchOverview />
   </section>
 </BlueprintLayout>
