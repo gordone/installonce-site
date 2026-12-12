@@ -1,0 +1,42 @@
+<section id="amazon-ads" class="ads" aria-labelledby="ads-title">
+  <p class="label">Book launch / Paid acquisition</p><h2 id="ads-title">Amazon Ads performance</h2>
+  <p>US, UK, Canada and Australia · Daily Sponsored Products reports · 14-day attribution</p>
+  <p data-status role="status">Sign in with a launch staff account to view reports.</p>
+  <div data-board hidden>
+    <p>Report imports only. Amazon Ads is not connected automatically. No bids or budgets are changed.</p>
+    <form data-filters class="controls">
+      <label>Marketplace<select name="market"><option value="all">All markets (USD comparison)</option><option value="US">United States · USD</option><option value="UK">United Kingdom · GBP</option><option value="CA">Canada · CAD</option><option value="AU">Australia · AUD</option></select></label>
+      <label>From<input name="start" type="date" required /></label><label>Through<input name="end" type="date" required /></label><button>Refresh period</button>
+      <button type="button" data-days="7">Last 7 days</button><button type="button" data-days="30">Last 30 days</button>
+    </form>
+    <p data-coverage></p><div data-summary class="summary"></div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Marketplace performance"><table><caption>Campaign report totals in each marketplace’s native currency</caption><thead><tr><th>Market</th><th>Spend</th><th>Attributed sales</th><th>Orders / units</th><th>ACOS / ROAS</th><th>CTR / CPC / conversion</th><th>Coverage</th></tr></thead><tbody data-countries></tbody></table></div>
+    <details><summary>Campaign and product detail</summary><p>Campaign and product reports are separate views of ad activity. They are never added together.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Campaign and product detail"><table><thead><tr><th>Market / report</th><th>Campaign / product</th><th>Spend</th><th>Sales</th><th>Units</th><th>Estimated royalties</th><th>Estimated ad contribution</th></tr></thead><tbody data-details></tbody></table></div><button type="button" data-export>Download selected daily figures (CSV)</button></details>
+    <details><summary>Import a daily report</summary>
+      <p>In Amazon Ads, export a daily Sponsored Products Campaign or Advertised product report, using the author’s 14-day attribution window. Save Excel exports as comma-separated CSV. Include Campaign ID. Maximum 5 MB / 5,000 rows.</p>
+      <p>CSV headers: <a href="/reports/amazon-campaign-template.csv" download>Campaign template</a> · <a href="/reports/amazon-product-template.csv" download>Product template</a>. Fill these with your actual aggregate figures.</p>
+      <p>Select the complete date range exported. Confirming replaces that market and report type within those dates, including rows omitted by a correction. Other markets and report types are preserved. Refresh the latest 30 days regularly as attributed orders arrive.</p>
+      <form data-import class="controls">
+        <label>Marketplace<select name="market"><option>US</option><option>UK</option><option>CA</option><option>AU</option></select></label>
+        <label>Report<select name="kind"><option value="campaign">Campaign</option><option value="product">Advertised product</option></select></label>
+        <label>Complete period starts<input type="date" name="start" required /></label><label>Complete period ends<input type="date" name="end" required /></label>
+        <label>CSV date format<select name="dateOrder"><option value="iso">YYYY-MM-DD / English month</option><option value="mdy">MM/DD/YYYY</option><option value="dmy">DD/MM/YYYY</option></select></label>
+        <label>Decimal separator<select name="decimal"><option value="dot">Period (1,234.56)</option><option value="comma">Comma (1.234,56)</option></select></label>
+        <label>CSV file<input type="file" name="file" accept=".csv,text/csv" required /></label><button>Check report</button>
+      </form>
+      <div data-preview hidden><p data-preview-text></p><label><input data-confirm type="checkbox" /> This is the complete report for these dates; replace matching rows.</label><button type="button" data-save>Confirm import</button><button type="button" data-cancel>Cancel import</button></div>
+    </details>
+    <details><summary>Comparison exchange rates and net royalties</summary>
+      <p>Optional operator-supplied rates, with a source. USD comparisons require a rate for every non-US report day. A rate entered over a range is an explicit comparison assumption, not a live exchange-rate feed. Royalties are net per-copy estimates in the market’s native currency, effective from the selected date.</p>
+      <form data-rates class="controls"><label>Rate type<select name="kind"><option value="fx">USD per local currency unit</option><option value="royalty">Net royalty per copy</option></select></label><label>Market<select name="market"><option>UK</option><option>CA</option><option>AU</option><option>US</option></select></label><label>From / effective date<input name="start" type="date" required /></label><label>Through (FX only)<input name="end" type="date" /></label><label>Format (royalty only)<select name="format"><option value="paperback">Paperback</option><option value="hardcover">Hardcover</option><option value="kindle">Kindle</option></select></label><label>Value<input name="value" type="number" min="0" step="any" required /></label><label>Source / assumption<input name="source" maxlength="300" required /></label><button>Save supplied rate</button></form>
+      <ul data-rate-list></ul>
+    </details>
+    <details><summary>Sources and import history</summary><ul data-history></ul></details>
+    <p class="note">The most recent 14 days are provisional. Amazon attributed retail sales are not author royalties or proof of incremental sales. Estimated ad contribution = estimated net royalties − ad spend, before other costs. Unknown formats or missing rates remain unavailable. KDP and Ads use different reporting dates; Australian paperback KDP sales can appear under Amazon.com.</p>
+    <p><a href="https://advertising.amazon.com/library/guides/book-advertising-reporting" target="_blank" rel="noopener noreferrer">Amazon reporting guide</a> · <a href="https://kdp.amazon.com/en_US/help/topic/G201499010" target="_blank" rel="noopener noreferrer">KDP reporting differences</a></p>
+  </div>
+</section>
+<script>import '../scripts/halo-amazon-ads';</script>
+<style>
+ .ads{margin:2rem 0;padding:clamp(1rem,3vw,2rem);background:#111827;border:1px solid #6366ad;border-radius:16px;color:#eef2ff;overflow:hidden}.ads h2{color:inherit}.ads :global([hidden]){display:none!important}.ads :global(a){color:#c7d2fe}.controls{display:flex;flex-wrap:wrap;gap:1rem;align-items:end;margin:1rem 0}.controls label{display:grid;gap:.4rem;flex:1 1 170px;min-width:0}.ads input:not([type=checkbox]),.ads select{width:100%;box-sizing:border-box;background:#0b0d14;color:#f4f5ff;border:1px solid #7d87a6;padding:.7rem;border-radius:8px;min-height:44px}.ads button{padding:.7rem 1rem;border-radius:8px;border:1px solid #9ba4d7;background:#343e81;color:white;min-height:44px;cursor:pointer}.ads button:disabled{opacity:.55;cursor:wait}.ads :global(:focus-visible){outline:3px solid #c7d2fe;outline-offset:3px}.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:.8rem;margin:1rem 0}.summary :global(article){padding:1rem;background:#1b2440;border-radius:10px}.summary :global(strong){display:block;font-size:1.4rem}.table-wrap{max-width:100%;overflow:auto;margin:1rem 0}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{padding:.8rem;text-align:left;border-bottom:1px solid #46506b;vertical-align:top;min-width:100px}caption{text-align:left;padding:.6rem 0}details{border-top:1px solid #46506b;padding:1rem 0}summary{cursor:pointer;font-weight:700;min-height:32px}.note{font-size:.9rem;color:#c0cbe5}li{overflow-wrap:anywhere;margin:.4rem 0}input[type=checkbox]{width:20px;height:20px;vertical-align:middle;margin:.7rem}.ads [data-preview]{padding:1rem;border:1px solid #9ca9ef;border-radius:8px}.ads [data-preview] button{margin:.5rem}
+</style>
