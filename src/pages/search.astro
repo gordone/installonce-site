@@ -5,6 +5,7 @@ import { intelligenceConfig } from '../lib/halo-intelligence-config.mjs';
 
 const { myHaloPath, tiersEnabled } = intelligenceConfig(import.meta.env);
 const pages = [
+  { title: 'How HALO works', url: '/how-it-works/', description: 'A visual introduction: one identity, a small action and seven days. No book required.', keywords: 'about introduction explainer beginner how start 1607 one sixty seven', featured: true },
   { title: 'Blueprint library', url: '/method/#blueprints', description: 'Browse the original HALO Blueprints by topic.', keywords: 'all templates library browse examples', featured: true },
   { title: 'My HALO', url: myHaloPath, description: 'Open your practice and saved Identity Cards.', keywords: 'home app identity dashboard sign in login saved plans my halos account practice emails reminders notifications', featured: true },
   { title: '1 · 60 · 7 practice', url: tiersEnabled ? myHaloPath : '/1607/', description: 'One identity, 60 seconds, seven days.', keywords: '1607 one sixty seven timer routine habit daily how it works', featured: true },

@@ -1,17 +1,17 @@
 {
   "repository": "gordone/halo-intelligence-mvp",
-  "commit": "0f2320509fbec5446bf48e60481990b1b76f85d6",
-  "publicPath": "/halo-intelligence/0f2320509fbec5446bf48e60481990b1b76f85d6",
+  "commit": "b4de71f4a30a405c28db829db61528a2adaad912",
+  "publicPath": "/halo-intelligence/b4de71f4a30a405c28db829db61528a2adaad912",
   "files": {
     "index.html": "fb9fdd3a808b5ffaf0212df8c38badae2e631e3220b3eff2d53318d6bdb989a5",
     "review.js": "aae3baf482e894587e684e0b2b885740909217351ab91bdfc1a3b3ce507dac70",
     "screens.js": "45ef25edbe9d4e790288a6aa00ac23e7f817eede96ae8308cbe0d7eb7e454513",
     "review.css": "3d8f905c4a03162f426083a010cd608292deaa6e904a210bd4254dc051718d7d",
-    "auth-adapter.js": "0a88c636123852418fb0ad8f0ff84bce6d06176f916c78fdc3b2840020377792",
+    "auth-adapter.js": "cb2905b4fcb7e167e102d1d97b303299b7fdceb4fa2785bc0812c53c577aca7f",
     "example.json": "ddaa3cb4764a1ce04ead4e5bfde054b12ac64078b198dd927083cc79a1568239",
     "free.html": "b39228770506c31b69d887e55149e8608be2c36ac9dc445e359f8dc17d63fd07",
-    "free.js": "f44a050e04fda2a612631d2989f331451dc1795f079ed9bc6a6f841e83b084eb",
-    "free.css": "ce570c6c7ca2ccb02d09d302db3ce55193224646576fd4b851dfdd0f44cb6ae1",
+    "free.js": "84739274b48112bf388d4335de8a6d5f291f09bd81a6f0ab542222ff178fbfcf",
+    "free.css": "e630f18cb282ffcaf345b279095f983551df54561009c6a3f0552dedae56a46d",
     "free-example.json": "772ea104a54e6353179efe03f7f36d37fbe93b917267c57aadba77f6ae7f517f",
     "official-blueprints.json": "8095452d6791a5aea4b5640a88179a62ed2580328f834dadc6de99ac2cc8d0ac",
     "practice1607.js": "a5aa7a96ed2fe2f79436c82d9b2ac55eccdf141f53a9ee098f55fa276b2a25d1",
@@ -23,7 +23,8 @@
     "SourceSans3-OFL.txt": "ed86f375d70bd39238d13b2ba5bd3bed20b3fe4847fa1356a63f380d2b26a8a5",
     "Caveat-Variable.ttf": "0bdb6b660482d31531b3945849fba5916b3ef8695da7024a9e6b9ee3c4157988",
     "Caveat-OFL.txt": "1f9d81d094273d82f3898a1ee8b598a717d050ecbf5ff7bede105b704880157b",
-    "halo-1607-tagline.png": "a72c83f17b42071b4db7caaafe5be145c0e3b1ea955c33a8358f85b3e4b7e878"
+    "halo-1607-tagline.png": "a72c83f17b42071b4db7caaafe5be145c0e3b1ea955c33a8358f85b3e4b7e878",
+    "celebrations.js": "ba786347e71b24c1d5e614db04d2c45c68f257fba0626d26f7726978eb7aa355"
   },
   "body_template_sha256": "024bcdf70911b9b77845e0beaba976948e41cb83d17e1584661007d9feaf7288",
   "free_body_template_sha256": "b6022105f9471fb04679e3ecf395cca9d8d8e56066769230e369055e5dcdb50c"
