@@ -65,3 +65,20 @@ jobs:
           PUBLIC_HALO_INTELLIGENCE_API_URL: https://api.halo.test
           PUBLIC_SUPABASE_URL: https://synthetic.supabase.co
           PUBLIC_SUPABASE_ANON_KEY: sb_publishable_synthetic_public_project_key
+
+          PUBLIC_HALO_MEMBER_POLICIES_ENABLED: "1"
+          PUBLIC_HALO_MEMBER_POLICIES_EFFECTIVE_DATE: "2026-12-06"
+      - name: Install deterministic pre-auth browser QA
+        run: |
+          python -m pip install playwright==1.65.2
+          python -m playwright install --with-deps chromium
+      - name: Verify invitation recovery on mobile before desktop
+        run: python scripts/check-invitation-preauth.py --output "${{ runner.temp }}/halo-preauth"
+      - name: Retain synthetic pre-auth evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: halo-preauth-qa
+          path: ${{ runner.temp }}/halo-preauth
+          retention-days: 7
+          if-no-files-found: ignore
