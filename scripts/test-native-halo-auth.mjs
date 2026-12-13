@@ -16,7 +16,7 @@ function setup({ signedIn = false, missing = false, challenge = null, memberPoli
   const agreement = memberPolicies ? { checked: true, disabled: false } : null;
   let session = signedIn ? { access_token: 'synthetic-access' } : null;
   let sessionError = null, sendError = null, signOutError = null, callback;
-  const scheduled = [], requests = [], oauth = [];
+  const scheduled = [], requests = [], oauth = [], resends = [];
   let unsubscribed = false;
   const client = { auth: {
     async getSession() { return { data: { session }, error: sessionError }; },
@@ -29,8 +29,10 @@ function setup({ signedIn = false, missing = false, challenge = null, memberPoli
   } };
   const auth = createNativeHaloAuth({ client: missing ? null : client, dialog, form, email,
     send, cancel, status, google, title, explanation, redirectTo: 'https://thehalomethod.co/my-halo/', challenge, agreement,
-    schedule: (fn) => scheduled.push(fn) });
-  return { auth, client, dialog, form, email, send, cancel, status, google, requests, oauth, agreement, title, explanation,
+    schedule: (fn) => scheduled.push(fn),
+    scheduleResend: (fn) => { resends.push(fn); return fn; },
+    cancelResend: (fn) => { const i = resends.indexOf(fn); if (i >= 0) resends.splice(i, 1); } });
+  return { auth, client, dialog, form, email, send, cancel, status, google, requests, oauth, agreement, title, explanation, resends,
     async tick() { await Promise.resolve(); await Promise.resolve(); },
     event(event, nextSession) { session = nextSession; callback(event, session); },
     flush() { while (scheduled.length) scheduled.shift()(); },
@@ -247,4 +249,29 @@ test('late OTP response after cancellation cannot reopen or rewrite a new dialog
   resolve({error:null}); await s.tick();
   assert.equal(s.status.textContent,text); assert.equal(s.email.disabled,false);
   s.auth.dispose(); await assert.rejects(second,{name:'AbortError'});
+});
+
+
+test('resend waits for cooldown and preserves invitation consent and return ticket', async () => {
+  const s = setup({memberPolicies:true});
+  const ticket='R'.repeat(43);
+  const pending=s.auth.signIn({forPlan:true,invitationTicket:ticket});
+  await s.tick();s.email.value='synthetic@example.test';s.agreement.checked=true;
+  s.form.dispatchEvent(new Event('submit'));await s.tick();
+  assert.equal(s.requests.length,1);assert.equal(s.send.disabled,true);
+  s.form.dispatchEvent(new Event('submit'));await s.tick();assert.equal(s.requests.length,1);
+  s.resends.shift()();assert.equal(s.send.disabled,false);
+  assert.equal(s.send.textContent,'Send a new sign-in link');
+  s.form.dispatchEvent(new Event('submit'));await s.tick();
+  assert.equal(s.requests.length,2);assert.deepEqual(s.requests[1],s.requests[0]);
+  assert.equal(s.send.disabled,true);assert.match(s.status.textContent,/most recent email/);
+  s.auth.dispose();assert.equal(s.resends.length,0);await assert.rejects(pending);
+});
+
+test('a cancelled sign-in cannot be revived by its resend timer', async () => {
+  const s=setup();const pending=s.auth.signIn();await s.tick();
+  s.email.value='synthetic@example.test';s.form.dispatchEvent(new Event('submit'));await s.tick();
+  const stale=s.resends[0];s.cancel.dispatchEvent(new Event('click'));await assert.rejects(pending);
+  assert.equal(s.resends.length,0);stale();assert.equal(s.dialog.open,false);assert.equal(s.requests.length,1);
+  s.auth.dispose();
 });

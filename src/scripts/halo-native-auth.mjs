@@ -2,10 +2,15 @@ import { memberOtpOptions } from '../lib/halo-member-policies.mjs';
 
 /** Supabase session bridge. UI methods never assert an owner or log account data. */
 export function createNativeHaloAuth({ client, dialog, form, email, send, cancel, status, redirectTo, challenge = null, agreement = null, google = null, title = null, explanation = null,
-  schedule = (callback) => setTimeout(callback, 0) }) {
+  schedule = (callback) => setTimeout(callback, 0),
+  scheduleResend = (callback) => { const timer = setTimeout(callback, 60000); timer.unref?.(); return timer; },
+  cancelResend = (timer) => clearTimeout(timer) }) {
   const listeners = new Set();
   let pending = null;
   let disposed = false;
+  let resendTimer = null;
+  const sendLabel = send.textContent;
+  function clearResend() { if (resendTimer !== null) cancelResend(resendTimer); resendTimer = null; }
   function resetAgreement() {
     if (agreement) { agreement.checked = false; agreement.disabled = false; }
   }
@@ -13,6 +18,7 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
     const current = pending;
     if (!current) return;
     pending = null;
+    clearResend(); send.textContent = sendLabel;
     challenge?.remove();
     resetAgreement();
     email.value = ''; email.disabled = false; send.disabled = false; status.textContent = '';
@@ -70,6 +76,16 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
         : current.forPlan
         ? 'Check your inbox, Spam or Junk folder for your sign-in email. Open the link to sign in, write your card and start Day 1.'
         : 'Check your inbox, Spam or Junk folder for your sign-in email. Open the link in this browser to verify your email, then return to this tab to pick up your card.';
+      status.textContent += ' Use the most recent email. If it does not arrive, you can request a new link after one minute.';
+      clearResend();
+      resendTimer = scheduleResend(() => {
+        resendTimer = null;
+        if (disposed || pending !== current || !current.sent) return;
+        current.sent = false;
+        send.textContent = 'Send a new sign-in link';
+        send.disabled = false;
+        void challenge?.mount();
+      });
     } catch {
       if (pending !== current) return;
       current.sending = false; send.disabled = false; email.disabled = false;
