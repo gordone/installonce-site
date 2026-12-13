@@ -66,10 +66,10 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
       current.sent = true;
       current.sending = false;
       status.textContent = current.invitationTicket
-        ? 'Check your inbox or spam folder. Open your secure link to finish joining—no second Join needed.'
+        ? 'Check your inbox, Spam or Junk folder for your sign-in email. Open your secure link to finish joining—no second Join needed.'
         : current.forPlan
-        ? 'Check your inbox or spam folder. Open the link in this browser to sign in and start your own 1\u00b760\u00b77.'
-        : 'Check your inbox or spam folder. Open the link in this browser to verify your email, then return to this tab to pick up your card.';
+        ? 'Check your inbox, Spam or Junk folder for your sign-in email. Open the link to sign in, write your card and start Day 1.'
+        : 'Check your inbox, Spam or Junk folder for your sign-in email. Open the link in this browser to verify your email, then return to this tab to pick up your card.';
     } catch {
       if (pending !== current) return;
       current.sending = false; send.disabled = false; email.disabled = false;

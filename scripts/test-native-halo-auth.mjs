@@ -129,7 +129,8 @@ test('plan registration explains verification and waits for sign-in before resol
   s.form.dispatchEvent(new Event('submit'));
   await s.tick();
   assert.equal(s.requests.length, 1);
-  assert.match(s.status.textContent, /sign in and start your own/);
+  assert.match(s.status.textContent, /write your card and start Day 1/);
+  assert.match(s.status.textContent, /Spam or Junk/);
   assert.equal(resolved, false);
   s.event('SIGNED_IN', { access_token:'verified-access' }); s.flush();
   await pending;
