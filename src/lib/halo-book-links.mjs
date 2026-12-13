@@ -20,5 +20,5 @@ export function bookLinks(value) {
 }
 export function shareMessage(value) {
   const store = bookStore(value);
-  return `Try the HALO Method: choose who you want to become, start with one small action, and practice for seven days.\n\nStart here: https://thehalomethod.co/\n\nThe book — ${store.label}:\n${bookLinks(store.id).map(link => `${link.label}: ${link.href}`).join('\n')}\n\nOther countries and formats: https://thehalomethod.co/book/`;
+  return `What would you change in seven days?\n\nChoose something important to you. Write it on your card. Start with one small action, then practice and learn for seven days.\n\nStart here: https://thehalomethod.co/\n\nThe book — ${store.label}:\n${bookLinks(store.id).map(link => `${link.label}: ${link.href}`).join('\n')}\n\nOther countries and formats: https://thehalomethod.co/book/`;
 }

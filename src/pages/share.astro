@@ -5,7 +5,7 @@ import {bookStores, bookLinks, shareMessage} from '../lib/halo-book-links.mjs';
 <HaloUtilityLayout title="Share HALO" description="Download a HALO card for text or email, and find The HALO Method book in your Amazon country store." indexable={true}>
   <p class="eyebrow">PASS ON A SMALL START</p>
   <h1>Share HALO.</h1>
-  <p class="intro">A card for a friend. The website and the book, all in one place. No sign-in needed.</p>
+  <p class="intro">What would you change in seven days? Send a card to a friend, with the website and book links. No sign-in needed.</p>
   <section class="share-panel" aria-labelledby="store-heading">
     <h2 id="store-heading">Choose your book links</h2>
     <label for="share-store">Amazon country store</label>
@@ -26,7 +26,7 @@ import {bookStores, bookLinks, shareMessage} from '../lib/halo-book-links.mjs';
     <h2 id="message-heading">Ready for text or email</h2>
     <label for="share-message">Message with website and book links</label>
     <textarea id="share-message" rows="12" readonly>{shareMessage('com')}</textarea>
-    <div class="actions"><button id="copy-share-message" type="button" hidden>Copy message</button><a id="email-share-message" href={`mailto:?subject=${encodeURIComponent('A small start with HALO')}&body=${encodeURIComponent(shareMessage('com'))}`}>Open email draft</a><a id="download-share-message" href="/share/halo-message-us.txt" download>Download text</a></div>
+    <div class="actions"><button id="copy-share-message" type="button" hidden>Copy message</button><a id="email-share-message" href={`mailto:?subject=${encodeURIComponent('What would you change in seven days?')}&body=${encodeURIComponent(shareMessage('com'))}`}>Open email draft</a><a id="download-share-message" href="/share/halo-message-us.txt" download>Download text</a></div>
     <p id="share-status" role="status" aria-live="polite"></p>
     <noscript><p>Downloads and links above use the US store. You can select another country on <a href="/book/">the book page</a> with JavaScript enabled.</p></noscript>
   </section>

@@ -9,7 +9,7 @@ function update() {
   document.querySelectorAll('[data-share-image]').forEach(link => { link.href = `/share/halo-card-${link.dataset.shareImage}-${current.code}.png`; });
   document.querySelectorAll('[data-share-preview]').forEach(image => { image.src = `/share/halo-card-${image.dataset.sharePreview}-${current.code}.png`; });
   message.value = shareMessage(current.id);
-  document.querySelector('#email-share-message').href = `mailto:?subject=${encodeURIComponent('A small start with HALO')}&body=${encodeURIComponent(message.value)}`;
+  document.querySelector('#email-share-message').href = `mailto:?subject=${encodeURIComponent('What would you change in seven days?')}&body=${encodeURIComponent(message.value)}`;
   document.querySelector('#download-share-message').href = `/share/halo-message-${current.code}.txt`;
   status.textContent = `Links and PDFs use Amazon.${current.id}.`;
 }
