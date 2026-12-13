@@ -1355,15 +1355,17 @@ function invitationCard(person,detail) {
 function invitationsScreen() {
   if(invitationSimple && (invitationPending() || acceptancePending()) && !invitationState.candidate)return invitationWelcome();
   const el=stack(row(node("h1","1·60·7 Invitations"),button("Back to My HALO",showHome)),node("p","Your identity stays private. Share your grid only if you choose.","secondary"));
+  el.classList.add("invitations-screen");
   if(!state.owner || state.locked){el.append(panel("You're invited.",node("p","Do your seven days together."),button("Join 1·60·7",()=>connect(true),{primary:true})));return el;}
   if(invitationState.enabled!==true){el.append(node("p","Invitations are not enabled in this beta yet."));return el;}
   if(invitationState.error)el.append(node("p",invitationState.error,"notice"));
   const detail=invitationState.detail,candidate=invitationState.candidate;
   if(candidate){
     const card=panel(candidate.label || "Invitation",node("p",{available:"You're invited.",joined:"You have joined.",invalid:"This invitation is invalid.",expired:"This invitation has expired.",revoked:"This invitation link was revoked.",full:"This invitation is full."}[candidate.state] || "This invitation is unavailable."));
-    if(candidate.state==="available")card.append(button("Join 1·60·7",()=>joinInvitation(candidate),{primary:true}));
-    if(candidate.id && candidate.state!=="joined")card.append(button("Dismiss invitation",()=>run(async()=>{await api("/invitations/"+candidate.id+"/decline","POST",{});metric("invitation_declined");invitationState.candidate=null;await openInvitations();})));
-    card.append(button("Use another invitation code",()=>{invitationState.candidate=null;render();invitationJoinByCode();}));
+    const actions=row();actions.classList.add("invitation-actions");
+    if(candidate.state==="available")actions.append(button("Join 1·60·7",()=>joinInvitation(candidate),{primary:true}));
+    if(candidate.id && candidate.state!=="joined")actions.append(button("Dismiss invitation",()=>run(async()=>{await api("/invitations/"+candidate.id+"/decline","POST",{});metric("invitation_declined");invitationState.candidate=null;await openInvitations();})));
+    actions.append(button("Use another invitation code",()=>{invitationState.candidate=null;render();invitationJoinByCode();}));card.append(actions);
     el.append(card);
   }
   if(detail){
@@ -1813,7 +1815,7 @@ function insightsScreen() {
     for(const affected of preview.affected_actions || []) if(affected.before.id!==preview.before.id) proposal.append(node("h3","Also affected"),node("p",affected.before.description+" · day "+affected.before.day_offset+" → day "+affected.after.day_offset));
     proposal.append(row(button("Confirm this change",()=>run(async()=>{const epoch=state.epoch;const result=owned(await api("/recommendations/"+item.insight_id+"/apply","POST",{preview_id:preview.preview_id,confirm_apply:true}));if(epoch!==state.epoch)return;if(state.plan?.id===result.id)state.plan=result;state.insightChange=null;await openInsights("execution");notice("Your confirmed edit is saved in plan history. No action or milestone was completed.");}),{primary:true}),button("Cancel proposal",()=>{state.insightChange=null;render();})));el.append(proposal);
   }
-  if(state.policy.tier==="free") el.append(button("Explore HALO Plus — proposed $5.99/month",()=>{state.view="plus";render();}));
+  if(state.policy.tier==="free") el.append(button("Explore HALO Plus",()=>{state.view="plus";render();}));
   el.append(row(button("Refresh Insights",()=>openInsights(category)),button("Export Insights history",exportInsights),button("Back to 1·60·7",()=>{state.view="practice";render();})));
   return el;
 }
@@ -1987,12 +1989,13 @@ function accountScreen() {
     button("Refresh usage", () => run(reloadCurrent, { readRetry: reloadCurrent }))));
   el.append(panel("Your data and your choice", node("p", "Private work stays with your account. Export or delete a HALO from its detail view. Deletion does not reset the daily AI budget.", "secondary"),
     node("p", "Personal AI context, community, marketplace and live checkout are not released in this preview.", "meta")));
-  const feedback = panel("Help shape Plus", node("p", "$5.99/month and $59.99/year are proposed prices for research, not finalized rates or an offer to charge you. Would you consider either?", "secondary"));
-  for (const [value, label] of [["monthly", "Consider $5.99/month"], ["annual", "Consider $59.99/year"], ["prefer_free", "Prefer Free"], ["not_yet", "Need more value first"]]) feedback.append(button(label, () => {
+  const feedback = panel("Help shape Plus", node("p", "Which option would interest you as we develop Plus? No subscriptions or payments are active.", "secondary"));
+  const feedbackActions=row();
+  for (const [value, label] of [["monthly", "Monthly access"], ["annual", "Annual access"], ["prefer_free", "Prefer Free"], ["not_yet", "Need more value first"]]) feedbackActions.append(button(label, () => {
     metric("halo_preview_price_feedback", {choice:value});
     notice("Thanks. With analytics consent enabled, this selection is counted anonymously. No subscription or payment was created.");
   }));
-  feedback.append(node("p", "Optional research. Responses are sent only when you have enabled usage analytics in Settings.", "meta")); el.append(feedback);
+  feedback.append(feedbackActions,node("p", "Optional research. Responses are sent only when you have enabled usage analytics in Settings.", "meta")); el.append(feedback);
   return el;
 }
 function libraryKey() { return "halo.saved-blueprint-links.v1." + state.owner; }
