@@ -18,6 +18,8 @@ test('all eight stores keep the correct format ASINs on allowlisted Amazon hosts
 test('country messages include the website, three matching formats and international hub',async()=>{
   for (const store of bookStores) {
     const message=shareMessage(store.id);
+    assert.ok(message.startsWith('What would you change in seven days?'));
+    assert.ok(message.includes('Write it on your card.'));
     assert.match(message,/https:\/\/thehalomethod.co\//);
     for(const link of bookLinks(store.id)) assert.ok(message.includes(link.href));
     assert.equal((await readFile(new URL(`../public/share/halo-message-${store.code}.txt`,import.meta.url),'utf8')).replaceAll('\r\n','\n'),message+'\n');

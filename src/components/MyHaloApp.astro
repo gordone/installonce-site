@@ -23,11 +23,11 @@ const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'se
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark light" />
   <meta name="robots" content={Astro.url.pathname === "/" ? "index,follow" : "noindex,nofollow"} />
-  <meta name="description" content="One editable Identity Card, one small action in 60 seconds, and seven days of practice with My HALO." />
+  <meta name="description" content="What would you change in seven days? Choose something important, write it on your card, and start with one small action." />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content={policy} />
   <link rel="canonical" href="https://thehalomethod.co/" />
-  <HaloSeo title="My HALO | The HALO Method — 1-60-7 daily practice" description="Create an editable Identity Card, take one small action in 60 seconds, and practice for seven days with Blueprints, Milestones and a Timeline." canonical="https://thehalomethod.co/" />
+  <HaloSeo title="What would you change in seven days? | HALO" description="Choose something important. Write it on your card. Start with one small action, then practice and learn for seven days." canonical="https://thehalomethod.co/" />
   <link rel="icon" href="/favicon.svg" />
   <link rel="stylesheet" href={`${manifest.publicPath}/${config.tiersEnabled ? 'free.css' : 'review.css'}`} />
   {config.tiersEnabled && <link rel="stylesheet" href={`${manifest.publicPath}/practice1607.css`} />}
@@ -40,13 +40,10 @@ const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'se
   {Astro.url.pathname === '/' && <noscript><section><h1>My HALO — The HALO Method</h1><p>One Identity Card. One small action in 60 seconds. Seven days of practice. Enable JavaScript to create your 1-60-7, or explore the public <a href="/method/">HALO Method and Blueprint library</a> and <a href="/book/">reader tools</a>.</p></section></noscript>}
   {config.tiersEnabled && <template id="halo-public-preview">
     <section class="halo-public-preview" aria-labelledby="halo-preview-title">
-      <picture>
-        <source media="(max-width: 600px)" srcset="/halo-january-portrait.jpg" width="1080" height="1350" />
-        <img src="/halo-january-wide.jpg" width="2400" height="1254" alt="The HALO Method beside a January 2027 calendar. Happened Already. Live On. Start the year as who you've already decided to be." />
-      </picture>
+      <img src="/halo-seven-days.jpg" width="1280" height="668" alt="HALO. I am someone who finishes what I start. What would you change in seven days?" fetchpriority="high" />
       <div class="halo-public-preview-body">
-        <h2 id="halo-preview-title">Try the HALO Method</h2>
-        <p>One identity. One small action in 60 seconds. Seven days to see what changes.</p>
+        <h2 id="halo-preview-title">What would you change in seven days?</h2>
+        <p>Choose something important to you. Write it on your card. Start with one small action, then practice and learn for seven days.</p>
       </div>
     </section>
     <section class="halo-landing-book" aria-labelledby="halo-book-heading">
