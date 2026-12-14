@@ -93,3 +93,8 @@ footer a:focus-visible { color: #ffffff; outline: 3px solid #bdcaff; outline-off
 .halo-book-store-note { color: #c2c9e3; font-size: .9rem; }
 .halo-book-store-note a { color: #b9c3ff; text-underline-offset: .18em; }
 @media (max-width: 400px) { .halo-book-formats a { flex: 1 1 100%; } }
+
+.halo-signin-recovery { max-width: 68rem; margin: 1rem auto; padding: 1rem; border: 1px solid #a5b4fc; border-radius: 12px; background: #151c31; color: #f2f3ff; }
+.halo-signin-recovery[hidden] { display: none; }
+.halo-signin-recovery p { margin: 0 0 .75rem; }
+.halo-signin-recovery button { min-height: 44px; }

@@ -35,6 +35,10 @@ const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'se
   <title>My HALO | The HALO Method — 1-60-7 daily practice</title>
 </head>
 <body>
+  <aside id="halo-signin-recovery" class="halo-signin-recovery" aria-label="Sign-in link help" hidden>
+    <p>This sign-in link is no longer usable. It may have expired or already been opened. Your invitation is separate.</p>
+    <button id="halo-signin-retry" type="button">Get a new sign-in link</button>
+  </aside>
   {!config.configured && <p class="halo-connection-notice">Account connection is being configured. Your earlier practice remains at <a href="/app/">My HALO practice</a>.</p>}
   <Fragment set:html={brandedBody} />
   {Astro.url.pathname === '/' && <noscript><section><h1>My HALO — The HALO Method</h1><p>One Identity Card. One small action in 60 seconds. Seven days of practice. Enable JavaScript to create your 1-60-7, or explore the public <a href="/method/">HALO Method and Blueprint library</a> and <a href="/book/">reader tools</a>.</p></section></noscript>}
@@ -74,9 +78,11 @@ const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'se
     import { supabase } from '../scripts/halo-account';
     import '../scripts/halo-preview-analytics.mjs';
     import { createNativeHaloAuth } from '../scripts/halo-native-auth.mjs';
+    import { signInLinkFailure, removeSignInError } from '../scripts/halo-signin-recovery.mjs';
     import { createHaloTurnstile } from '../scripts/halo-turnstile.mjs';
     import { intelligenceConfig } from '../lib/halo-intelligence-config.mjs';
     import manifest from '../generated/halo-intelligence-manifest.json';
+    const failedLink = signInLinkFailure(location.hash);
     const config = intelligenceConfig(import.meta.env);
     const widget = document.getElementById('halo-signin-turnstile');
     const auth = createNativeHaloAuth({
@@ -100,6 +106,16 @@ const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'se
     window.addEventListener('pagehide', (event) => { if (!event.persisted) auth.dispose(); });
     // Finish parsing a magic-link callback before the UI removes its fragment.
     if (config.configured) await supabase.auth.getSession().catch(() => null);
+    if (failedLink && config.configured && !(await auth.getAccessToken().catch(() => null))) {
+      history.replaceState({}, '', removeSignInError(location.href));
+      const recovery = document.getElementById('halo-signin-recovery');
+      const retry = document.getElementById('halo-signin-retry');
+      recovery.hidden = false;
+      retry.addEventListener('click', () => {
+        void auth.signIn({forPlan:true, invitationTicket:failedLink.invitationTicket}).catch(() => {});
+      });
+      auth.subscribe(signedIn => { if (signedIn) recovery.hidden = true; });
+    }
     await import(/* @vite-ignore */ `${manifest.publicPath}/${config.tiersEnabled ? 'free.js' : 'review.js'}`);
   </script>
 </body>
