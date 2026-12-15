@@ -8,7 +8,7 @@ export function brandHaloShell(html) {
     .replace('>HALO<span>A little, every day.</span></button>',
       `>${wordmark}<span>1 identity &middot; 60 seconds &middot; 7 days</span></button>`)
     .replace('class="wordmark">MY HALO ',
-      `class="wordmark">${mobileBrand}<b class="native-halo-product">MY HALO</b> `)
+      `class="wordmark">${mobileBrand}`)
     .replace('<span class="halo-mark" aria-hidden="true"></span> HALO',
       '<i class="native-halo-wordmark" role="img" aria-label="HALO"></i>');
 }
