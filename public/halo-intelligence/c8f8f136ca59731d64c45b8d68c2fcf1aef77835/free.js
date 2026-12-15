@@ -2481,7 +2481,7 @@ async function startTrackingNow(statement, duration) {
     const plan=owned(initiative.current_plan);
     if (epoch!==state.epoch || owner!==state.owner) return;
     Object.assign(state,{plan,initiative,history:[plan],sample:false,entry:"",view:"home",scorecardDay:1,scorecardTab:"today"});
-    practiceModule=null;clearFourRules();clearGuestCard();trackingStartAttempt=null;
+    practiceModule=null;clearFourRules();clearGuestCard();trackingStartAttempt=null;state.focusSavedCheckin=plan.id;
     if(nativeHost)historyUrl(plan.id);
     busy(false);render();notice("Day 1 is ready. Your plan is building in the background.");
     void resumeTrackingPlanning();
@@ -2542,7 +2542,7 @@ async function saveCardToTracking(statement) {
     state.plan=owned(initiative.current_plan,context.id);state.initiative=initiative;
   }
   state.view="home";state.scorecardTab="today";state.scorecardDay=practiceDay();
-  practiceModule=null;render();notice("Your card is saved. Check in now while your plan builds.");
+  practiceModule=null;state.focusSavedCheckin=state.plan.id;render();notice("Your card is saved. Check in now while your plan builds.");
   setTimeout(()=>{void resumeTrackingPlanning();},0);
 }
 function trackingPlanPanel() {
@@ -3220,6 +3220,11 @@ function render() {
   busy(state.busy, !$("building").hidden);
   const nextMetricView = `${state.owner && !state.locked && !state.sample ? state.policy?.entitlement || "free" : "public"}:${state.view}`;
   if (metricView !== nextMetricView) { metricView = nextMetricView; metric("halo_preview_active", {feature:state.view}); }
+  if(state.focusSavedCheckin===state.plan?.id && state.view==="home" && !state.locked && !fourRulesState.loading)requestAnimationFrame(()=>{
+    if(state.focusSavedCheckin!==state.plan?.id || state.view!=="home" || state.locked)return;
+    const form=document.querySelector(".four-rules-checkin");
+    if(form){state.focusSavedCheckin=null;form.tabIndex=-1;form.focus({preventScroll:true});form.scrollIntoView({block:"start"});}
+  });
   calendarKey = state.plan ? `${practiceDay()}:${!!canStart()}` : "";
   if(state.plan?.planning && state.policy?.tracking_first_enabled && !state.locked)setTimeout(()=>{void resumeTrackingPlanning();void refreshPlanningFreshness();},0);
 }

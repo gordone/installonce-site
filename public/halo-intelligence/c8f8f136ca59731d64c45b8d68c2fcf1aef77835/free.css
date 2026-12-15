@@ -316,7 +316,7 @@ button { max-width: 100%; }
 .scorecard-navigation { padding:5px; background:#161820; border:1px solid #343b57; border-radius:10px; }
 .scorecard-navigation button { flex:1; border-color:transparent; min-width:100px; }
 .scorecard-navigation button[aria-pressed="true"],.rule-choices button[aria-pressed="true"],.four-rules-checkin details button[aria-pressed="true"] { background:#292f63; border-color:#7c88ff; color:#fff; }
-.four-rules-checkin { background:#14161d; border-color:#333a52; }
+.four-rules-checkin { background:#14161d; border-color:#333a52; scroll-margin-top:96px; }
 .four-rules-checkin > .row { justify-content:space-between; }
 .rule-answer-count { color:#bcc5ff; font-size:13px; }
 .four-rules-checkin fieldset { border:0; border-bottom:1px solid #333746; padding:20px 0; margin:0 0 16px; min-width:0; }
