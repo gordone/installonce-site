@@ -98,3 +98,7 @@ footer a:focus-visible { color: #ffffff; outline: 3px solid #bdcaff; outline-off
 .halo-signin-recovery[hidden] { display: none; }
 .halo-signin-recovery p { margin: 0 0 .75rem; }
 .halo-signin-recovery button { min-height: 44px; }
+
+.halo-public-preview { border:0; }
+.halo-guest-entry { border:0; }
+.workspace > footer { display:none; }
