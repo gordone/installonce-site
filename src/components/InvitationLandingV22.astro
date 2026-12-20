@@ -25,6 +25,7 @@ const api = apiOrigin(import.meta.env.PUBLIC_HALO_INTELLIGENCE_API_URL) || '';
 <body>
   <main data-invitation-api={api}>
     <p class="eyebrow">HALO · 1·60·7</p>
+    <img class="invitation-image" src="/halo-seven-days-black.jpg" width="1280" height="668" alt="What would you change in seven days?" />
     <h1>You’re invited.</h1>
     <p class="intro">Do your own seven days alongside a friend.</p>
     <div class="explanation" aria-label="How 1·60·7 works">
@@ -44,11 +45,12 @@ const api = apiOrigin(import.meta.env.PUBLIC_HALO_INTELLIGENCE_API_URL) || '';
 <style>
   :global(*){box-sizing:border-box}
   :global(body){margin:0;background:#090a0f;color:#f4f5fa;font:16px/1.5 system-ui,sans-serif}
-  main{width:min(100%,560px);margin:auto;padding:clamp(20px,5vh,48px) 20px 20px}
+  main{width:min(100%,560px);margin:auto;padding:16px 20px 20px}
+  .invitation-image{display:block;width:100%;height:clamp(70px,16vh,130px);object-fit:contain;background:#000;margin:10px 0;border-radius:8px}
   p{margin:0}.eyebrow{color:#acb9ff;font-size:13px;letter-spacing:.12em}
   h1{font-size:clamp(32px,8vw,48px);line-height:1.1;margin:16px 0 12px;letter-spacing:-.03em}
   .intro{font-size:17px;max-width:28rem}
-  .explanation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}
+  .explanation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
   .explanation strong{font-size:30px;line-height:1.2;color:#acb9ff}
   h2{font-size:13px;line-height:1.4;margin:6px 0}.explanation p{font-size:13px;color:#b8bfd1;line-height:1.4}
   .privacy{display:flex;gap:8px;align-items:center;font-size:14px;margin:0 0 18px}
