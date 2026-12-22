@@ -41,13 +41,29 @@ if (returnedTicket && /^[A-Za-z0-9_-]{43}$/.test(returnedTicket)) {
   location.replace(target.href);
 } else if (secret && /^(?:[A-Za-z0-9_-]{22}|[A-Za-z0-9_-]{43})$/.test(secret) && api) {
   retain(pendingKey, {secret, at: Date.now()});
-  // Viewing does not join, create account-pending membership, or issue acceptance.
-  void fetch(api + '/invitations/preview', {method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
-    headers: {'Content-Type': 'application/json'}, body: JSON.stringify({secret})})
-    .then(async response => { if (!response.ok) throw Error(); return response.json(); })
-    .then(result => { if (result.state !== 'available') unavailable(result.state); })
-    .catch(() => { status.textContent = 'We could not check this invitation. Tap Join to try again.'; });
+  // Show the kind of connection before accepting it. Opening never joins.
+  let previewReady = false;
+  async function checkPreview() {
+    join.disabled = true;
+    try {
+      const response = await fetch(api + '/invitations/preview', {method:'POST', credentials:'omit', referrerPolicy:'no-referrer', headers:{'Content-Type':'application/json'}, body:JSON.stringify({secret})});
+      if (!response.ok) throw Error();
+      const result = await response.json();
+      if (result.state !== 'available') { unavailable(result.state); return; }
+      const context = document.getElementById('invitation-context');
+      if (result.kind === 'pair') {
+        context.textContent = 'A private connection with one friend. Your grids stay private unless you choose to share.';
+        join.textContent = 'Connect and begin';
+      } else if (result.kind === 'group') {
+        context.textContent = 'Join “' + String(result.label || '').slice(0,40) + '”. Your HALO stays private. Share your grid only if you choose.';
+        join.textContent = 'Join group';
+      } else join.textContent = 'Join 1·60·7';
+      previewReady = true; join.disabled = false; status.textContent = '';
+    } catch { join.disabled=false;join.textContent='Retry invitation';status.textContent='We could not check this invitation. Retry before continuing.'; }
+  }
+  void checkPreview();
   join.addEventListener('click', async () => {
+    if (!previewReady) { await checkPreview(); return; }
     join.disabled = true; status.textContent = 'Opening your invitation…';
     try {
       const response = await fetch(api + '/invitations/acceptance', {method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',

@@ -103,6 +103,18 @@ const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'se
       });
       auth.subscribe(signedIn => { if (signedIn) recovery.hidden = true; });
     }
+    // A plain recommendation has no token, membership or inviter attribution.
+    if (new URLSearchParams(location.search).get('friend') === '1') {
+      const section = document.getElementById('halo-public-preview')?.content.querySelector('section');
+      if (section) {
+        const benefit = document.createElement('p');
+        benefit.textContent = 'Choose something important, write it on your card, and check in for about 10 seconds a day. After seven days, learn what works and continue if you wish.';
+        const privacy = document.createElement('p');
+        privacy.className = 'meta';
+        privacy.textContent = 'Your HALO stays private. This invitation does not connect your accounts or share your activity.';
+        section.append(benefit, privacy);
+      }
+    }
     await import(/* @vite-ignore */ `${manifest.publicPath}/${config.tiersEnabled ? 'free.js' : 'review.js'}`);
   </script>
 </body>
