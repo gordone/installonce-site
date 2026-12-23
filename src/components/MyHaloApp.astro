@@ -10,7 +10,7 @@ const config = intelligenceConfig(import.meta.env);
 const brandedBody = brandHaloShell(config.tiersEnabled ? freeBody : body);
 const turnstileSiteKey = config.configured ? import.meta.env.PUBLIC_HALO_TURNSTILE_SITE_KEY : '';
 const memberPoliciesEnabled = import.meta.env.PUBLIC_HALO_MEMBER_POLICIES_ENABLED === '1';
-const googleEnabled = config.configured && !memberPoliciesEnabled && import.meta.env.PUBLIC_HALO_GOOGLE_SIGN_IN === 'true';
+const googleEnabled = config.configured && import.meta.env.PUBLIC_HALO_GOOGLE_SIGN_IN === 'true' && (!memberPoliciesEnabled || import.meta.env.PUBLIC_HALO_GOOGLE_AGREEMENTS_ENABLED === '1');
 const turnstile = turnstileSiteKey ? ' https://challenges.cloudflare.com' : '';
 const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'self'; font-src 'self'; frame-src ${turnstile.trim() || "'none'"}; `
   + `connect-src 'self' ${config.api || ''} ${config.project || ''} https://us.i.posthog.com; `
@@ -44,7 +44,7 @@ const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'se
   {Astro.url.pathname === '/' && <noscript><section><h1>My HALO — The HALO Method</h1><p>One Identity Card. One small action in 60 seconds. Seven days of practice. Enable JavaScript to create your 1-60-7, or explore the public <a href="/method/">HALO Method and Blueprint library</a> and <a href="/book/">reader tools</a>.</p></section></noscript>}
   {config.tiersEnabled && <template id="halo-public-preview">
     <section class="halo-public-preview" aria-label="Try HALO">
-      <img src="/halo-seven-days-black.jpg" width="1280" height="668" alt="What would you change in seven days?" fetchpriority="high" />
+      <h1 class="halo-motion-heading" aria-label="What would you change in seven days?">What <span class="halo-rotating-word" aria-hidden="true"><span>would</span><span>could</span><span>should</span></span><span class="sr-only">would</span> you change in seven days?</h1>
     </section>
   </template>}
   <nav class="halo-legal-links" aria-label="About HALO"><a href="/how-it-works/">How HALO works</a><a href="/book/">The Book</a><a href="/share/">Share HALO</a>{memberPoliciesEnabled && <><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy &amp; choices</a></>}</nav>
@@ -52,12 +52,22 @@ const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'se
     <h2 id="halo-signin-title">Sign in to HALO</h2>
     <p id="halo-signin-privacy">Use your existing HALO email. We’ll send a secure link that verifies your email and signs you in.</p>
     {googleEnabled && <button id="halo-signin-google" type="button">Continue with Google</button>}
-    <form id="halo-signin-form" method="dialog">
+    <form id="halo-signin-form" method="dialog" novalidate>
+      <div id="halo-signin-entry">
+      <label for="halo-signin-mode">Your account</label>
+      <select id="halo-signin-mode"><option value="create">I’m new to HALO</option><option value="signin">I already have an account</option></select>
       <label for="halo-signin-email">Email address</label>
-      <input id="halo-signin-email" type="email" autocomplete="email" maxlength="254" required />
+      <input id="halo-signin-email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="name@example.com" aria-describedby="halo-signin-status" maxlength="254" required />
       {memberPoliciesEnabled && <HaloMemberAgreement id="halo-signin-member-agreement" />}
       {turnstileSiteKey && <div id="halo-signin-turnstile" data-site-key={turnstileSiteKey}></div>}
+      </div>
       <p id="halo-signin-status" role="status" aria-live="polite"></p>
+      <section id="halo-code-section" hidden aria-label="Verify your email">
+        <label for="halo-signin-code">Backup code from your email</label>
+        <input id="halo-signin-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" aria-describedby="halo-code-help" />
+        <p id="halo-code-help">Open the confirmation button in your email, or enter its code here. Use only the newest email.</p>
+        <button id="halo-verify-code" type="button">Confirm email</button>
+      </section>
       <div class="dialog-actions"><button id="halo-signin-cancel" type="button" class="text-button">Back to HALO</button><button id="halo-signin-send" type="submit" class="button primary">Email me a sign-in link</button></div>
     </form>
   </dialog>
@@ -84,6 +94,10 @@ const policy = `default-src 'self'; script-src 'self'${turnstile}; style-src 'se
       title: document.getElementById('halo-signin-title'),
       explanation: document.getElementById('halo-signin-privacy'),
       agreement: document.getElementById('halo-signin-member-agreement'),
+      oauthAgreements: import.meta.env.PUBLIC_HALO_GOOGLE_AGREEMENTS_ENABLED === '1',
+      entry: document.getElementById('halo-signin-entry'),
+      accountMode: document.getElementById('halo-signin-mode'),
+      code: document.getElementById('halo-signin-code'), codeSection: document.getElementById('halo-code-section'), verifyCode: document.getElementById('halo-verify-code'),
       challenge: widget ? createHaloTurnstile(widget, widget.dataset.siteKey) : null,
       redirectTo: new URL('/my-halo/', location.origin).href,
     });

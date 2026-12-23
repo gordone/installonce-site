@@ -102,3 +102,11 @@ footer a:focus-visible { color: #ffffff; outline: 3px solid #bdcaff; outline-off
 .halo-public-preview { border:0; }
 .halo-guest-entry { border:0; }
 .workspace > footer { display:none; }
+
+.halo-motion-heading{font-size:clamp(44px,7vw,84px);line-height:1.12;letter-spacing:-.045em;max-width:12ch;margin:clamp(32px,8vh,100px) auto;text-align:center;color:var(--halo-text)}
+.halo-rotating-word{display:inline-grid;color:var(--halo-accent-text);min-width:3.5em;text-align:center}.halo-rotating-word>span{grid-area:1/1;animation:halo-word 9s infinite;opacity:0}.halo-rotating-word>span:nth-child(2){animation-delay:3s}.halo-rotating-word>span:nth-child(3){animation-delay:6s}
+@keyframes halo-word{0%,29%{opacity:1;transform:translateY(0)}33%,96%{opacity:0;transform:translateY(-.12em)}100%{opacity:1;transform:translateY(0)}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#halo-signin-dialog select{margin-bottom:16px}#halo-signin-status{margin:12px 0}#halo-signin-status[data-error=true]{color:var(--halo-danger);font-weight:600}#halo-code-section{border-top:1px solid var(--halo-border);padding-top:16px;margin-top:16px}#halo-code-section p{font-size:14px;color:var(--halo-text-secondary)}#halo-signin-code{font-size:24px;letter-spacing:.18em}#halo-verify-code{margin:12px 0}
+@media(prefers-reduced-motion:reduce){.halo-rotating-word>span{animation:none;display:none}.halo-rotating-word>span:first-child{display:block;opacity:1}}
+@media(prefers-color-scheme:light){.halo-legal-links a,.halo-legal-links a:visited,footer a,footer a:visited{color:#344ba8}.halo-legal-links a:hover,.halo-legal-links a:focus-visible{color:#172c83}#halo-signin-dialog .halo-member-agreement{--halo-policy-link:#344ba8}.halo-landing-book{background:#edf1ff;color:#15203b}.halo-book-store-note{color:#465578}}
