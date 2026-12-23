@@ -69,7 +69,9 @@ def main():
                         expect(recovery).to_be_visible()
                         assert 'PRIVATE_PROVIDER_TEXT' not in page.locator('body').inner_text()
                         dialog = page.locator('#halo-signin-dialog')
-                        if dialog.is_visible(): page.get_by_role('button',name='Back to HALO',exact=True).click()
+                        expect(dialog).to_be_visible()
+                        page.get_by_role('button',name='Back to HALO',exact=True).click()
+                        expect(dialog).not_to_be_visible()
                         page.get_by_role('button',name='Get a new sign-in link',exact=True).click()
                     else:
                         page.goto(base+'/j/'+'A'*22)
