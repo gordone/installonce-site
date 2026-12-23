@@ -1,7 +1,7 @@
 import { memberOtpOptions } from '../lib/halo-member-policies.mjs';
 
 /** Supabase session bridge. UI methods never assert an owner or log account data. */
-export function createNativeHaloAuth({ client, dialog, form, email, send, cancel, status, redirectTo, challenge = null, agreement = null, google = null, title = null, explanation = null,
+export function createNativeHaloAuth({ client, dialog, form, email, send, cancel, status, redirectTo, challenge = null, agreement = null, google = null, title = null, explanation = null, entry = null, accountMode = null, code = null, codeSection = null, verifyCode = null, oauthAgreements = false,
   schedule = (callback) => setTimeout(callback, 0),
   scheduleResend = (callback) => { const timer = setTimeout(callback, 60000); timer.unref?.(); return timer; },
   cancelResend = (timer) => clearTimeout(timer) }) {
@@ -10,6 +10,25 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
   let disposed = false;
   let resendTimer = null;
   const sendLabel = send.textContent;
+  function feedback(text, error = false, field = null) {
+    status.textContent = text; if(status.dataset)status.dataset.error=String(error);
+    email.removeAttribute?.('aria-invalid'); agreement?.removeAttribute?.('aria-invalid'); code?.removeAttribute?.('aria-invalid');
+    if(error && field){field.setAttribute?.('aria-invalid','true');field.focus();}
+  }
+  function validAgreement(){
+    if(agreement && accountMode?.value==='create' && !agreement.checked){feedback('To create an account, confirm that you are 18 or older and agree to the Terms of Service and acknowledge the Privacy Notice.',true,agreement);return false;}
+    return true;
+  }
+  const needsAgreement = session => session?.user?.app_metadata?.halo_terms_pending === true;
+  function returnUrl(current){return current.invitationTicket ? new URL('/join/continue/'+current.invitationTicket,redirectTo).href : redirectTo;}
+  async function confirmCode(){
+    const current=pending;if(!current || current.verifying || !current.address)return;
+    const token=code?.value.trim();if(!/^[0-9]{6,10}$/.test(token || '')){feedback('Enter the 6–10 digit code from your newest HALO email.',true,code);return;}
+    current.verifying=true;verifyCode.disabled=true;feedback('Confirming your email…');
+    try{const {error}=await client.auth.verifyOtp({email:current.address,token,type:'email'});if(error)throw Error();}
+    catch{if(pending===current)feedback('That code is invalid or expired. Check the newest email or request a new one.',true,code);}
+    finally{if(pending===current){current.verifying=false;verifyCode.disabled=false;}}
+  }
   function clearResend() { if (resendTimer !== null) cancelResend(resendTimer); resendTimer = null; }
   function resetAgreement() {
     if (agreement) { agreement.checked = false; agreement.disabled = false; }
@@ -18,10 +37,11 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
     const current = pending;
     if (!current) return;
     pending = null;
-    clearResend(); send.textContent = sendLabel;
+    clearResend(); send.textContent = sendLabel;send.hidden=false;if(entry)entry.hidden=false;
     challenge?.remove();
     resetAgreement();
     email.value = ''; email.disabled = false; send.disabled = false; status.textContent = '';
+    if(code){code.value='';code.disabled=false;}if(codeSection)codeSection.hidden=true;if(verifyCode)verifyCode.disabled=false;
     if (google) google.disabled = false;
     if (dialog.open) dialog.close();
     if (accepted) current.resolve();
@@ -32,12 +52,18 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
   function onCancelButton() { finish(false); }
   async function onGoogle() {
     const current = pending;
-    if (agreement || !current || current.sending) return;
+    if (!current || current.sending || (agreement && !oauthAgreements)) return;
+    if(agreement && !agreement.checked){feedback('Confirm that you are 18 or older and agree to the Terms of Service and acknowledge the Privacy Notice before continuing with Google.',true,agreement);return;}
+    if(current.consentOnly){
+      current.sending=true;google.disabled=true;feedback('Saving your agreement…');
+      try{const {error}=await client.rpc('halo_accept_member_agreement',{terms:'2026-12-03.1',privacy:'2026-12-03.1',accepted:true});if(error)throw Error();const refreshed=await client.auth.refreshSession();if(refreshed.error || needsAgreement(refreshed.data.session))throw Error();finish(true);for(const listener of listeners)listener(true);}
+      catch{if(pending===current){current.sending=false;google.disabled=false;feedback('Your agreement could not be saved. Please try again.',true);}}return;
+    }
     current.sending = true;
     google.disabled = true; send.disabled = true; email.disabled = true;
-    status.textContent = 'Opening Google sign-in…';
+    feedback('Opening Google sign-in…');
     try {
-      const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+      const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: returnUrl(current) } });
       if (error) throw new Error();
     } catch {
       if (pending !== current) return;
@@ -49,7 +75,12 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
   async function onSubmit(event) {
     event.preventDefault();
     const current = pending;
-    if (!current || current.sending || current.sent || !form.reportValidity()) return;
+    if (!current || current.sending || current.sent) return;
+    if(current.consentOnly){await onGoogle();return;}
+    if(!validAgreement())return;
+    email.value=email.value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value) || email.value.length>254){feedback('Enter a valid email address, such as name@example.com.',true,email);return;}
+    if(!form.reportValidity()){feedback('Check the highlighted fields and try again.',true);return;}
     const address = email.value.trim();
     if (!address || address.length > 254) return;
     const captchaToken = challenge?.takeToken();
@@ -58,17 +89,18 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
       void challenge.mount();
       return;
     }
-    current.sending = true; send.disabled = true; email.disabled = true;
+    current.address=address;current.sending = true; send.disabled = true; email.disabled = true;
     if (agreement) agreement.disabled = true;
-    status.textContent = 'Sending your sign-in link…';
+    feedback('Sending your sign-in link…');
     try {
       const { error } = await client.auth.signInWithOtp({ email: address,
         options: { emailRedirectTo: current.invitationTicket
           ? new URL('/join/continue/' + current.invitationTicket, redirectTo).href : redirectTo,
-          ...memberOtpOptions(agreement), ...(captchaToken ? { captchaToken } : {}) } });
+          ...(accountMode?.value==='signin' ? {shouldCreateUser:false} : memberOtpOptions(agreement)), ...(captchaToken ? { captchaToken } : {}) } });
       if (pending !== current) return;
       if (error) throw new Error();
       challenge?.remove();
+      if(codeSection){codeSection.hidden=false;if(entry)entry.hidden=true;if(google)google.hidden=true;send.hidden=true;if(title)title.textContent="Check your email";if(explanation)explanation.textContent="Confirm your email to continue. Use the button in your HALO email or enter its backup code below.";}
       current.sent = true;
       current.sending = false;
       status.textContent = current.invitationTicket
@@ -82,7 +114,7 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
         resendTimer = null;
         if (disposed || pending !== current || !current.sent) return;
         current.sent = false;
-        send.textContent = 'Send a new sign-in link';
+        send.textContent = 'Send a new sign-in link';send.hidden=false;
         send.disabled = false;
         void challenge?.mount();
       });
@@ -92,9 +124,10 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
       if (agreement) agreement.disabled = false;
       challenge?.remove();
       void challenge?.mount();
-      status.textContent = 'We could not send the sign-in link. Please try again.';
+      feedback('We could not send your email. New here? Choose “I’m new to HALO” and confirm the age and agreement box. Otherwise, try again shortly.',true);
     }
   }
+  verifyCode?.addEventListener('click',confirmCode);
   form.addEventListener('submit', onSubmit);
   dialog.addEventListener('cancel', onCancel);
   dialog.addEventListener('close', onClose);
@@ -108,7 +141,7 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
     const revision = ++eventRevision;
     schedule(() => {
       if (disposed || revision !== eventRevision) return;
-      const signedIn = !!session?.access_token;
+      const signedIn = !!session?.access_token && !needsAgreement(session);
       if (signedIn) finish(true);
       if (signedIn || event === 'SIGNED_OUT') for (const listener of listeners) listener(signedIn);
     });
@@ -120,12 +153,15 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
       if (!client || disposed) throw new Error('Account sign-in unavailable');
       const { data, error } = await client.auth.getSession();
       if (error) throw new Error('Account session unavailable');
-      if (data.session?.access_token) return;
+      if (data.session?.access_token && !needsAgreement(data.session)) return;
       if (pending) return pending.promise;
       let resolve, reject;
       const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
       pending = { promise, resolve, reject, sending: false, sent: false, forPlan,
         invitationTicket: typeof invitationTicket === 'string' && /^[A-Za-z0-9_-]{43}$/.test(invitationTicket) ? invitationTicket : null };
+      if(entry)entry.hidden=false;if(google)google.hidden=false;
+      if(accountMode)accountMode.value='create';
+      if(codeSection)codeSection.hidden=true;
       email.value = ''; email.disabled = false; send.disabled = false;
       resetAgreement();
       if (title) title.textContent = forPlan ? 'Create your account or sign in' : 'Sign in to HALO';
@@ -134,8 +170,13 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
         : forPlan
         ? 'Enter your email to get a secure sign-in link. Once verified, you can write your own card and build a plan.'
         : 'We’ll email you a secure link that verifies your address and signs you in.';
+      if(needsAgreement(data.session)){
+        pending.consentOnly=true;email.disabled=true;send.hidden=true;
+        if(title)title.textContent='One last step';if(explanation)explanation.textContent='Confirm your age and agreement to start your private HALO. No practice data is available until you finish.';
+        if(google){google.hidden=false;google.disabled=false;google.textContent='Agree and continue';}
+      }else{send.hidden=false;if(google)google.textContent='Continue with Google';}
       status.textContent = '';
-      dialog.showModal(); email.focus();
+      dialog.showModal(); (pending.consentOnly ? agreement : email)?.focus();
       void challenge?.mount();
       return promise;
     },
@@ -143,6 +184,7 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
       if (!client || disposed) return null;
       const { data, error } = await client.auth.getSession();
       if (error) throw new Error('Account session unavailable');
+      if(needsAgreement(data.session)){await this.signIn({forPlan:true});return this.getAccessToken();}
       return data.session?.access_token || null;
     },
     async getAccountEmail(verifiedToken) {
@@ -161,7 +203,7 @@ export function createNativeHaloAuth({ client, dialog, form, email, send, cancel
       disposed = true; finish(false); listeners.clear(); subscription?.unsubscribe();
       form.removeEventListener('submit', onSubmit); dialog.removeEventListener('cancel', onCancel);
       dialog.removeEventListener('close', onClose); cancel.removeEventListener('click', onCancelButton);
-      google?.removeEventListener('click', onGoogle);
+      google?.removeEventListener('click', onGoogle);verifyCode?.removeEventListener('click',confirmCode);
     },
   });
 }

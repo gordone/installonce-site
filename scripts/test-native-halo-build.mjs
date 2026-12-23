@@ -36,7 +36,8 @@ for (const page of [root, body]) {
   if (effectiveDate) {
     assert.match(field, /type="checkbox"/);
     assert.doesNotMatch(field, /\schecked(?:=|\s|>)/);
-    assert.ok(!page.includes('id="halo-signin-google"'), 'OAuth must not bypass signup agreement');
+    const googleReady=enabled && process.env.PUBLIC_HALO_GOOGLE_SIGN_IN==='true' && process.env.PUBLIC_HALO_GOOGLE_AGREEMENTS_ENABLED==='1';
+    assert.equal(page.includes('id="halo-signin-google"'),googleReady,'OAuth must use the consent-gated rollout');
     for (const [policy, version] of Object.entries(MEMBER_POLICIES)) {
       assert.ok(page.includes(`href="/${policy}/?v=${version}"`));
     }

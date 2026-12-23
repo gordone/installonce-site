@@ -9,16 +9,20 @@ class Element extends EventTarget {
   close() { this.open = false; this.dispatchEvent(new Event('close')); }
   focus() {}
 }
-function setup({ signedIn = false, missing = false, challenge = null, memberPolicies = false } = {}) {
+function setup({ signedIn = false, missing = false, challenge = null, memberPolicies = false, explicitMode = false, oauthAgreements = false, pendingGoogle = false, backupCodes = false } = {}) {
   const dialog = new Element(), form = new Element(), email = new Element();
   const send = new Element(), cancel = new Element(), status = new Element(), google = new Element();
   const title = new Element(), explanation = new Element();
-  const agreement = memberPolicies ? { checked: true, disabled: false } : null;
-  let session = signedIn ? { access_token: 'synthetic-access' } : null;
+  const accountMode=explicitMode?new Element():null, code=backupCodes?new Element():null, codeSection=backupCodes?new Element():null, verifyCode=backupCodes?new Element():null;
+  const agreement = memberPolicies ? Object.assign(new Element(),{checked:true}) : null;
+  let session = signedIn || pendingGoogle ? { access_token: 'synthetic-access', user:{app_metadata:{halo_terms_pending:pendingGoogle}} } : null;
   let sessionError = null, sendError = null, signOutError = null, callback;
   const scheduled = [], requests = [], oauth = [], resends = [];
   let unsubscribed = false;
-  const client = { auth: {
+  const rpcCalls=[], verificationCalls=[];
+  const client = { async rpc(name,input){rpcCalls.push({name,input});return {data:true};},auth: {
+    async refreshSession(){session={...session,user:{app_metadata:{halo_terms_pending:false}}};return {data:{session}};},
+    async verifyOtp(input){verificationCalls.push(input);return {error:sendError};},
     async getSession() { return { data: { session }, error: sessionError }; },
     async signInWithOtp(input) { requests.push(input); return { error: sendError }; },
     async signInWithOAuth(input) { oauth.push(input); return { error: sendError }; },
@@ -28,11 +32,11 @@ function setup({ signedIn = false, missing = false, challenge = null, memberPoli
     } } }; },
   } };
   const auth = createNativeHaloAuth({ client: missing ? null : client, dialog, form, email,
-    send, cancel, status, google, title, explanation, redirectTo: 'https://thehalomethod.co/my-halo/', challenge, agreement,
+    send, cancel, status, google, title, explanation, redirectTo: 'https://thehalomethod.co/my-halo/', challenge, agreement, accountMode, code, codeSection, verifyCode, oauthAgreements,
     schedule: (fn) => scheduled.push(fn),
     scheduleResend: (fn) => { resends.push(fn); return fn; },
     cancelResend: (fn) => { const i = resends.indexOf(fn); if (i >= 0) resends.splice(i, 1); } });
-  return { auth, client, dialog, form, email, send, cancel, status, google, requests, oauth, agreement, title, explanation, resends,
+  return { auth, client, dialog, form, email, send, cancel, status, google, requests, oauth, agreement, title, explanation, resends, accountMode, code, codeSection, verifyCode, rpcCalls, verificationCalls,
     async tick() { await Promise.resolve(); await Promise.resolve(); },
     event(event, nextSession) { session = nextSession; callback(event, session); },
     flush() { while (scheduled.length) scheduled.shift()(); },
@@ -274,4 +278,27 @@ test('a cancelled sign-in cannot be revived by its resend timer', async () => {
   const stale=s.resends[0];s.cancel.dispatchEvent(new Event('click'));await assert.rejects(pending);
   assert.equal(s.resends.length,0);stale();assert.equal(s.dialog.open,false);assert.equal(s.requests.length,1);
   s.auth.dispose();
+});
+
+test('new account explicitly validates age agreement before contacting Auth',async()=>{
+ const s=setup({memberPolicies:true,explicitMode:true});const p=s.auth.signIn();await s.tick();s.email.value='new@example.test';
+ s.form.dispatchEvent(new Event('submit'));await s.tick();assert.equal(s.requests.length,0);assert.match(s.status.textContent,/18 or older/);
+ s.agreement.checked=true;s.email.value='bad@';s.form.dispatchEvent(new Event('submit'));await s.tick();assert.equal(s.requests.length,0);assert.match(s.status.textContent,/valid email/);
+ s.email.value=' new@example.test ';s.form.dispatchEvent(new Event('submit'));await s.tick();assert.equal(s.requests[0].email,'new@example.test');s.auth.dispose();await assert.rejects(p);
+});
+test('explicit existing-account mode allows sign in without new signup assent',async()=>{
+ const s=setup({memberPolicies:true,explicitMode:true});const p=s.auth.signIn();await s.tick();s.accountMode.value='signin';s.email.value='old@example.test';s.form.dispatchEvent(new Event('submit'));await s.tick();assert.equal(s.requests[0].options.shouldCreateUser,false);s.auth.dispose();await assert.rejects(p);
+});
+test('Google requires consent and preserves the explicit invitation return',async()=>{
+ const s=setup({memberPolicies:true,explicitMode:true,oauthAgreements:true});const p=s.auth.signIn({invitationTicket:'G'.repeat(43)});await s.tick();s.google.dispatchEvent(new Event('click'));await s.tick();assert.equal(s.oauth.length,0);assert.match(s.status.textContent,/18 or older/);
+ s.agreement.checked=true;s.google.dispatchEvent(new Event('click'));await s.tick();assert.equal(s.oauth[0].options.redirectTo,'https://thehalomethod.co/join/continue/'+'G'.repeat(43));s.auth.dispose();await assert.rejects(p);
+});
+test('Google identity stays blocked until versioned receipt succeeds and session refreshes',async()=>{
+ const s=setup({memberPolicies:true,explicitMode:true,oauthAgreements:true,pendingGoogle:true});const p=s.auth.getAccessToken();await s.tick();assert.equal(s.dialog.open,true);assert.equal(s.title.textContent,'One last step');assert.equal(s.rpcCalls.length,0);
+ s.agreement.checked=true;s.google.dispatchEvent(new Event('click'));await s.tick();assert.equal(await p,'synthetic-access');assert.deepEqual(s.rpcCalls,[{name:'halo_accept_member_agreement',input:{terms:'2026-12-03.1',privacy:'2026-12-03.1',accepted:true}}]);s.auth.dispose();
+});
+test('email backup code validates format and reports invalid or expired codes safely',async()=>{
+ const s=setup({backupCodes:true});const p=s.auth.signIn({invitationTicket:'C'.repeat(43)});await s.tick();s.email.value='person@example.test';s.form.dispatchEvent(new Event('submit'));await s.tick();assert.equal(s.codeSection.hidden,false);
+ s.code.value='abc';s.verifyCode.dispatchEvent(new Event('click'));await s.tick();assert.equal(s.verificationCalls.length,0);assert.match(s.status.textContent,/6–10 digit/);
+ s.failSend();s.code.value='123456';s.verifyCode.dispatchEvent(new Event('click'));await s.tick();assert.deepEqual(s.verificationCalls,[{email:'person@example.test',token:'123456',type:'email'}]);assert.match(s.status.textContent,/invalid or expired/);assert.doesNotMatch(s.status.textContent,/PRIVATE/);s.auth.dispose();await assert.rejects(p);
 });
