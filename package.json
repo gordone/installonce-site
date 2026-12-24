@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/release-reader.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "test:share-kit": "node --test scripts/test-share-kit.mjs",

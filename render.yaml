@@ -16,6 +16,24 @@ services:
         # Keep in sync with .node-version; this overrides the file on Render.
         value: 22.23.4
     headers:
+      - path: /auth/*
+        name: Cache-Control
+        value: private, no-store
+      - path: /journal/*
+        name: Cache-Control
+        value: private, no-store
+      - path: /auth/*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /journal/*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /journal/*
+        name: Content-Security-Policy
+        value: "frame-ancestors 'none'"
+      - path: /auth/*
+        name: Content-Security-Policy
+        value: "frame-ancestors 'none'"
       - path: /j/*
         name: Referrer-Policy
         value: no-referrer
