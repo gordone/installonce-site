@@ -14,19 +14,19 @@
     "test:amazon-ads": "node scripts/test-amazon-ads.mjs",
     "test:mission-control": "node scripts/test-mission-control.mjs",
     "test:agent-bridge": "node scripts/test-agent-cycle-bridge.mjs",
-    "test:native-halo": "node --test scripts/test-native-halo-auth.mjs scripts/test-native-halo-config.mjs scripts/test-halo-intelligence-bundle.mjs scripts/test-halo-preview-analytics.mjs scripts/test-halo-turnstile.mjs scripts/test-member-policy-sql.mjs scripts/test-halo-site-search.mjs scripts/test-ai-settings-isolation.mjs scripts/test-invitation-entry.mjs scripts/test-invitation-v22.mjs scripts/test-share-kit.mjs scripts/test-signin-recovery.mjs scripts/test-google-agreement-sql.mjs scripts/test-svg-optimizer.mjs"
+    "test:native-halo": "node --test scripts/test-native-halo-auth.mjs scripts/test-native-halo-config.mjs scripts/test-halo-intelligence-bundle.mjs scripts/test-halo-preview-analytics.mjs scripts/test-halo-turnstile.mjs scripts/test-member-policy-sql.mjs scripts/test-halo-site-search.mjs scripts/test-ai-settings-isolation.mjs scripts/test-invitation-entry.mjs scripts/test-invitation-v22.mjs scripts/test-share-kit.mjs scripts/test-signin-recovery.mjs scripts/test-google-agreement-sql.mjs scripts/test-svg-optimizer.mjs scripts/test-platform-lock.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.0",
+    "@supabase/supabase-js": "^2.120.1",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.4.14",
-    "lucide-react": "^1.87.0",
-    "posthog-js": "^1.457.10",
-    "posthog-node": "^6.4.2",
+    "astro": "^7.5.2",
+    "lucide-react": "^1.94.0",
+    "posthog-js": "^1.467.2",
+    "posthog-node": "^6.13.1",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.1"
+    "@electric-sql/pglite": "^0.6.3"
   },
   "overrides": {
     "css-what": "8.1.0",
