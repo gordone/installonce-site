@@ -35,6 +35,9 @@ const legacy=read(legacyPath);
 assert.ok(legacy.includes("halo-signin-dialog") && legacy.includes('id="halo-signin-member-agreement"'),"Existing account and policy setup required");
 assert.ok(!read("dist/terms/index.html").includes("Review draft. Not in effect."));
 const csp="default-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' "+project+"; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; object-src 'none'; frame-src 'none'; upgrade-insecure-requests";
+const marketingCsp=csp.replace("script-src 'self'","script-src 'self' https://www.googletagmanager.com https://connect.facebook.net https://www.clarity.ms https://scripts.clarity.ms")
+.replace("connect-src 'self'", "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.clarity.ms https://www.facebook.com https://www.google.com https://www.googleadservices.com https://*.doubleclick.net")
+.replace("img-src 'self'", "img-src 'self' https://*.google-analytics.com https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com https://www.facebook.com https://www.google.com https://www.googleadservices.com https://*.doubleclick.net");
 const policy='<meta http-equiv="Content-Security-Policy" content="'+csp+'"/>';
 for(const path of paths){
   const dest=join("dist",path);
@@ -43,7 +46,7 @@ for(const path of paths){
   if(path.endsWith(".html")){
     const page=read(dest);
     assert.ok(page.includes('<meta name="referrer" content="no-referrer"')&&page.includes('rel="canonical"'));
-    writeFileSync(dest,page.replace("<head>","<head>"+policy));
+    writeFileSync(dest,page.replace("<head>","<head>"+(["index.html","book/index.html","start/index.html"].includes(path)?policy.replace(csp,marketingCsp):policy)));
   }
 }
 // Process a pending reader OAuth code before the original deferred scripts.
