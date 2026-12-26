@@ -20,7 +20,7 @@ const paths=Object.keys(manifest.files).sort();
 const files=readdirSync(release,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>relative(release,join(f.parentPath,f.name)).replaceAll("\\","/")).sort();
 assert.deepEqual(paths,files,"The reader release is incomplete or contains unexpected files.");
 for (const path of paths) {
-  assert.match(path,/^(?:(?:[.\w-]+\/)*index\.html|assets\/[\w-]+\.(?:js|css|woff2)|licenses\/[\w-]+\.txt|dawn\.png|halo-cover\.jpg|mark\.svg|reader-entry\.js)$/);
+  assert.match(path,/^(?:(?:[.\w-]+\/)*index\.html|assets\/[\w-]+\.(?:js|css|woff2)|licenses\/[\w-]+\.txt|dawn\.png|halo-cover\.jpg|halo-tutorial\.(?:mp4|jpg)|mark\.svg|reader-entry\.js)$/);
   const body=readFileSync(join(release,path));
   assert.equal(createHash("sha256").update(body).digest("hex"),manifest.files[path],path);
   if(/\.(html|js|css)$/.test(path)){
@@ -34,7 +34,7 @@ const legacyPath="dist/my-halo/index.html";
 const legacy=read(legacyPath);
 assert.ok(legacy.includes("halo-signin-dialog") && legacy.includes('id="halo-signin-member-agreement"'),"Existing account and policy setup required");
 assert.ok(!read("dist/terms/index.html").includes("Review draft. Not in effect."));
-const csp="default-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' "+project+"; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; frame-src 'none'; upgrade-insecure-requests";
+const csp="default-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' "+project+"; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; object-src 'none'; frame-src 'none'; upgrade-insecure-requests";
 const policy='<meta http-equiv="Content-Security-Policy" content="'+csp+'"/>';
 for(const path of paths){
   const dest=join("dist",path);
