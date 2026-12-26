@@ -3,7 +3,7 @@ import {readFileSync, existsSync} from "node:fs";
 const get=p=>readFileSync("dist"+p+"index.html","utf8");
 const release=JSON.parse(readFileSync("reader-release.json","utf8"));
 const pages=Object.keys(release.files).filter(p=>p.endsWith("index.html")).map(p=>"/"+p.slice(0,-10));
-assert.equal(pages.length,33);
+assert.equal(pages.length,34);
 assert.equal(pages.filter(x=>x.startsWith("/blueprints/")).length,18);
 assert.equal(pages.filter(x=>x.startsWith("/start/")).length,7);
 for(const path of pages){
@@ -12,6 +12,8 @@ for(const path of pages){
  assert.doesNotMatch(page,/unsafe-eval|unsafe-inline|<script[^>]*>[^<]|Continue as guest|What already happened\?|One identity|I finished the first chapter/i);
  for(const match of page.matchAll(/(?:href|src)="(\/[^"?#]*)/g)) assert.ok(existsSync("dist"+match[1]),match[1]);
 }
+assert.match(get("/admin/marketing/"),/name="robots" content="noindex"/);
+for(const path of ['/admin/marketing/','/journal/','/auth/callback/','/reader/privacy/'])assert.doesNotMatch(get(path),/googletagmanager|clarity\.ms|facebook\.net/);
 assert.match(get("/"),/Sign up free/);
 assert.match(get("/"),/Watch tutorial/);
 assert.match(get("/"),/media-src 'self'/);
@@ -31,4 +33,4 @@ for(const route of ["/join/","/admin/launch/","/share/","/app/","/community/","/
 const map=readFileSync("dist/sitemap.xml","utf8");
 assert.doesNotMatch(map,/journal|callback|my-halo|blueprints|admin/);
 assert.equal([...map.matchAll(/<loc>/g)].length,12);
-console.log("Verified all 33 reader routes, protected page metadata, links, original plans, legal pages and sitemap.");
+console.log("Verified all 34 reader routes, protected page metadata, links, original plans, legal pages and sitemap.");
