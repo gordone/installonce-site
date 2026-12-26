@@ -13,6 +13,11 @@ for(const path of pages){
  for(const match of page.matchAll(/(?:href|src)="(\/[^"?#]*)/g)) assert.ok(existsSync("dist"+match[1]),match[1]);
 }
 assert.match(get("/"),/Sign up free/);
+assert.match(get("/"),/Watch tutorial/);
+assert.match(get("/"),/media-src 'self'/);
+assert.match(get("/"),/class="dawn"/);
+assert.ok(readFileSync("dist/halo-tutorial.mp4").subarray(4,8).equals(Buffer.from("ftyp")));
+assert.ok(existsSync("dist/halo-tutorial.jpg"));
 assert.match(get("/"),/Previous plans and invitations/);
 assert.match(get("/my-halo/"),/reader-entry\.js/);
 assert.match(get("/my-halo/"),/halo-signin-dialog/);
