@@ -19,14 +19,14 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.5.2",
+    "astro": "^7.5.3",
     "lucide-react": "^1.94.0",
-    "posthog-js": "^1.467.2",
-    "posthog-node": "^6.13.1",
+    "posthog-js": "^1.467.13",
+    "posthog-node": "^6.13.5",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.3"
+    "@electric-sql/pglite": "^0.6.4"
   },
   "overrides": {
     "css-what": "8.1.0",
