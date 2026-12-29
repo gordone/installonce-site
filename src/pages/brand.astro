@@ -1,0 +1,81 @@
+---
+const artwork = [
+  ["White logo", "Logo-White", "dark"],
+  ["Black logo", "Logo-Black", "light"],
+  ["White icon", "Icon-White", "dark"],
+  ["Black icon", "Icon-Black", "light"],
+  ["Midnight icon", "Icon-Midnight", "blue"],
+  ["App icon", "App-Icon", "blue"],
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/brand/HALO-Icon-Midnight.svg" />
+    <title>Logos and icons | The HALO Method</title>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/brand/HALO-Logo-White.svg" width="112" height="40" alt="HALO home" /></a>
+      <a href="/">Back to HALO <span aria-hidden="true">↗</span></a>
+    </header>
+    <main>
+      <h1>Logos and icons</h1>
+      <p>Choose PNG for sharing or SVG for print and design. Tap any image to see it full size.</p>
+      <a class="all" download href="/brand/HALO-Brand.zip">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+        </svg>
+        Download all files (ZIP)
+      </a>
+      <section aria-label="Individual downloads">
+        {artwork.map(([label, name, tone]) => (
+          <article>
+            <a class:list={["art", tone]} href={`/brand/HALO-${name}.png`} aria-label={`View full-size ${label}`}>
+              <img class:list={{icon: !name.startsWith("Logo")}} src={`/brand/HALO-${name}.svg`} alt={label} />
+            </a>
+            <div>
+              <h2>{label}</h2>
+              {["png", "svg"].map(ext => (
+                <a href={`/brand/HALO-${name}.${ext}`} download aria-label={`Download ${label} as ${ext.toUpperCase()}`}>{ext.toUpperCase()}</a>
+              ))}
+            </div>
+          </article>
+        ))}
+      </section>
+    </main>
+  </body>
+</html>
+<style>
+  * { box-sizing:border-box }
+  body { margin:auto; width:min(90%,1040px); background:#080e17; color:#fafafa; font:1.08rem/1.5 system-ui,sans-serif; padding-bottom:64px }
+  header, div { display:flex; align-items:center; gap:10px }
+  header { justify-content:space-between; padding:22px 0; border-bottom:1px solid #ffffff27; font-size:1rem }
+  a { color:#afd6ff; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; min-height:44px; gap:10px }
+  a:focus-visible { outline:3px solid #72b8ff; outline-offset:3px }
+  h1 { margin:clamp(30px,5vw,60px) 0 14px; font-size:clamp(2.1rem,6vw,4.2rem); line-height:1.05; letter-spacing:-.045em }
+  p { color:#c6d0dd; margin:0; max-width:56ch }
+  .all { background:#afd6ff; color:#030812; padding:13px 22px; margin:24px 0 36px; font-weight:650; border-radius:32px }
+  section { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px }
+  article { background:#101925; border:1px solid #ffffff27; border-radius:18px }
+  .art { width:100%; height:clamp(144px,25vw,226px); border-radius:17px 17px 0 0; display:flex }
+  .art img { width:76%; height:72%; object-fit:contain }
+  .art .icon { width:auto; height:64% }
+  .dark { background:#030812 }
+  .light { background:#fafafa }
+  .blue { background:#cfe5ff }
+  div { padding:14px 16px; flex-wrap:wrap }
+  h2 { font-size:1.08rem; margin:0 auto 0 0 }
+  div a { border:1px solid #ffffff40; border-radius:24px; padding:6px 14px; font-weight:600; font-size:.94rem }
+  div a:hover, .all:hover { background:#e1f0ff; color:#030812 }
+  @media(max-width:720px) {
+    section { grid-template-columns:1fr }
+    .all { width:100%; margin-bottom:26px }
+    div { padding:12px; gap:7px }
+    div a { padding:6px 11px }
+    h2 { font-size:1rem }
+  }
+</style>

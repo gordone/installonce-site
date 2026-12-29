@@ -1,0 +1,6 @@
+<svg width="1024" height="1024" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="#fff">
+  <title>HALO</title>
+  <rect width="128" height="128" fill="#030812"/>
+  <path d="M16 100Q1 33 66 10Q16 35 16 100M112 28Q127 95 62 118Q112 93 112 28Z"/>
+  <path d="M42 38h8v22h28V38h8v52h-8V67H50v23h-8Z"/>
+</svg>
