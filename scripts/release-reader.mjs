@@ -20,7 +20,7 @@ const paths=Object.keys(manifest.files).sort();
 const files=readdirSync(release,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>relative(release,join(f.parentPath,f.name)).replaceAll("\\","/")).sort();
 assert.deepEqual(paths,files,"The reader release is incomplete or contains unexpected files.");
 for (const path of paths) {
-  assert.match(path,/^(?:(?:[.\w-]+\/)*index\.html|assets\/[\w-]+\.(?:js|css|woff2)|licenses\/[\w-]+\.txt|dawn\.png|halo-cover\.jpg|halo-tutorial\.(?:mp4|jpg)|mark\.svg|reader-entry\.js)$/);
+  assert.match(path,/^(?:(?:[.\w-]+\/)*index\.html|assets\/(?:[\w-]+\.(?:js|css|woff2)|pdf\.worker\.min-[\w-]+\.js)|licenses\/[\w-]+\.txt|dawn\.png|halo-cover\.jpg|halo-tutorial\.(?:mp4|jpg)|mark\.svg|reader-entry\.js)$/);
   const body=readFileSync(join(release,path));
   assert.equal(createHash("sha256").update(body).digest("hex"),manifest.files[path],path);
   if(/\.(html|js|css)$/.test(path)){

@@ -1,0 +1,1 @@
+var e=`/assets/pdf.worker.min-CJJVFj77.js`;export{e as default};
